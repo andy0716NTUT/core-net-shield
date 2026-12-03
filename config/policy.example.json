@@ -1,0 +1,8 @@
+{
+  "mode": "detect_only",
+  "protected_sources": ["192.0.2.10/32"],
+  "ssh_ports": [22],
+  "block_seconds": 1800,
+  "permanent_after": null,
+  "enforce_reasons": ["port_activity"]
+}

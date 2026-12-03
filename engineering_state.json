@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "N1 environment/build complete; N2 pilot partial; N3/N6 offline fixes partial",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance complete; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-03T22:16:13.416114+08:00",
+  "updated_at": "2026-12-03T23:16:46.132060+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "d9964315dad7c22be543af205d6e3dc944a8646f",
@@ -12,7 +12,8 @@
     "status": "ACTIVE",
     "read_back": true,
     "interval_hours": 5,
-    "effective_concurrency": 1
+    "effective_concurrency": 1,
+    "latest_readback": "results/processed/20261203T151646Z-b1777853ee8f/summary.json"
   },
   "lock": {
     "path": ".netguard-local/engineering.lock",
@@ -34,14 +35,16 @@
     {
       "id": "azure_module_signature",
       "status": "BLOCKED",
-      "reason": "Both VMs enforce trusted module signatures (sig_enforce=Y; integrity lockdown); no trusted signing certificate is available. Do not disable Secure Boot or change trust policy."
+      "reason": "Both VMs have UEFI/shim/MOK and trusted keyring prerequisites. Artifacts are unsigned; no NetGuard enrolled identity or verified pre-boot MokManager console. Key creation/enrollment/reboot/Portal steps remain operator-only; protections remain enabled."
     }
   ],
   "next": [
-    "Priority: offline mock fault injection for rule-add/delete failures, duplicate events, offset/checkpoint and crash recovery",
-    "Implement shared state serialization/transactional rule lifecycle with explicit ownership and management-source protection before enabling cron",
-    "Verify bounded queue worker and module lifetime only in a trusted compatible safe runtime; do not bypass signing policy",
-    "Then profiling and controlled readonly management interface; do not redo completed runs without new evidence"
+    "Do not rerun valid tests without changed source/failure evidence",
+    "Prepare/verify an authorized no-egress isolated real-iptables compatibility test; if unavailable keep DEFERRED, never modify host/global/Azure rules to force it",
+    "Improve rotated-file tail drain, state quota recovery and reviewed config/legacy migration with offline fault injection",
+    "Prepare controlled live rollout and rollback only after real adapter validation; do not enable cron on mock evidence",
+    "TS1 operator-only: validate Azure pre-boot MokManager console before any key generation/import/reboot; do not repeat unchanged inventories",
+    "Continue readonly management/dashboard and deployment documentation without fabricating runtime results"
   ],
   "engineering_baseline_complete": false,
   "remote_identity": {
@@ -70,12 +73,18 @@
     "Fixed-window rate/port logic and alert suppression; source idle reuse and misses",
     "Bounded async event FIFO; ingress has no filesystem I/O; source snapshot under lock",
     "Legacy credential-bearing destructive remote harness replaced by read-only inventory",
-    "Both directions normal TCP SSH pilot: 5/5 each, NetGuard absent"
+    "Both directions normal TCP SSH pilot: 5/5 each, NetGuard absent",
+    "TS1 official-source review, both VM UEFI/shim/MOK/keyring read-only inventories and operator SOP",
+    "Unsigned baseline/final .ko metadata observed without loading",
+    "SQLite durable event/cursor/desired state; verified rule reconciliation; ownership/management guards",
+    "Four legacy shell mutation paths retired and delegated to one V2 CLI",
+    "Real subprocess crash after mock external effect recovered without duplicate policy count",
+    "Kernel stable event_id producer and parser for replay/rotation dedup; compiled only"
   ],
   "evidence": {
     "automation": "results/processed/automation-readback-20261203/summary.json",
     "baseline_build": "results/processed/20261203T135424Z-d7658a756960/summary.json",
-    "final_build": "results/processed/20261203T141337Z-bd851514de1e/summary.json",
+    "final_build": "results/processed/20261203T151349Z-b2c5f776a4d4/summary.json",
     "windows_regressions": "results/processed/20261203T140911Z-697613411e58/summary.json",
     "linux_regressions": "results/processed/20261203T140922Z-58b4cc7eecbf/summary.json",
     "environment_server": "results/processed/20261203T140121Z-5ded6e4914fa/summary.json",
@@ -83,6 +92,16 @@
     "normal_pilots": [
       "results/processed/20261203T140018Z-16b9d787b2cf/summary.json",
       "results/processed/20261203T140224Z-cbde4ec682d6/summary.json"
+    ],
+    "policy_windows": "results/processed/20261203T150810Z-7ed818c2a558/summary.json",
+    "policy_linux": "results/processed/20261203T150830Z-34fe72c9196e/summary.json",
+    "trusted_signing_server": "results/processed/20261203T143936Z-850c59de98be/summary.json",
+    "trusted_signing_client": "results/processed/20261203T143937Z-fe935118318a/summary.json",
+    "unsigned_baseline_metadata": "results/processed/20261203T150406Z-b51c2a71d299/summary.json",
+    "unsigned_final_metadata": "results/processed/20261203T151455Z-cd1080d5d7ac/summary.json",
+    "policy_failures": [
+      "results/processed/20261203T145457Z-f76d39d1a171/summary.json",
+      "results/processed/20261203T145528Z-ce4dec7fc34e/summary.json"
     ]
   },
   "milestones": {
@@ -90,10 +109,10 @@
     "N1": "PARTIAL: initialization and build PASS; loading BLOCKED by trusted-signing requirement",
     "N2": "PARTIAL: normal-off pilot only; on/off benchmark BLOCKED",
     "N3": "PARTIAL: parser/windows/async queue source and offline tests; runtime DEFERRED",
-    "N4": "PENDING: policy protections and reliable rules",
+    "N4": "PARTIAL: policy consistency/dedup/recovery/owned chain/management guards offline PASS; real firewall acceptance DEFERRED",
     "N5": "PENDING: no throughput/performance claims",
-    "N6": "PARTIAL: confirmed fixes and audit; rule reliability OPEN",
-    "N7": "PENDING: CLI/dashboard/deployment lifecycle",
+    "N6": "PARTIAL: fault injection and OS process-death recovery PASS; trusted signing assessment/SOP complete; live acceptance pending",
+    "N7": "PARTIAL: unified V2 CLI and safe detect-only fixture; live installer/dashboard pending",
     "N8": "PENDING: final engineering report"
   },
   "git_sync": {
@@ -101,5 +120,32 @@
     "engineering_commit": "d9964315dad7c22be543af205d6e3dc944a8646f",
     "remote_branch": "origin/codex/netguard-engineering-v2",
     "checkpoint_note": "This records the verified engineering commit. Resolve git HEAD for later documentation-only checkpoints."
+  },
+  "trusted_signing": {
+    "work_item": "TS1",
+    "status": "PARTIAL_OPERATOR_ACTION_PENDING",
+    "official_route": "Ubuntu shim/MOK + kernel sign-file; Microsoft documents MOK for Secure Boot DKMS",
+    "image_prerequisites": "PASS read-only on both VMs",
+    "sop": "docs/engineering/trusted-signing-sop.md",
+    "preboot_console": "UNVERIFIED: OS/GRUB serial access is not proof of MokManager availability",
+    "private_key_created": false,
+    "mok_request_submitted": false,
+    "reboot_performed": false,
+    "portal_changed": false,
+    "signed_module_created": false,
+    "module_loaded": false,
+    "custom_uefi_gallery_route": "DEFERRED: requires resources outside scope"
+  },
+  "rules_engine": {
+    "implementation": "SQLite event ledger + desired-state outbox + checkpoint + audit + OS lock",
+    "default_mode": "detect_only",
+    "chain": "NETGUARD_V2",
+    "management_protection": "protected source CIDRs + SSH RETURN guards; live config/paths owner-only",
+    "offline_status": "PASS Windows 46/47 with 1 POSIX skip; Linux 47/47",
+    "kernel_event_ids": "per-load UUID + sequence; compiled, runtime not loaded",
+    "real_iptables_status": "DEFERRED, no live firewall mutation this run",
+    "legacy_rules_migrated": false,
+    "legacy_flatfile_state_used": false,
+    "legacy_script_mutation_paths_retired": true
   }
 }

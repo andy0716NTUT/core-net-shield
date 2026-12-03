@@ -1,57 +1,63 @@
 # NetGuard 工程進度
 
-更新：2026-12-03，Asia/Taipei。**ACTIVE，尚未完成 Engineering Baseline V2。**
-目前為 N1 環境／建置 PASS、載入 BLOCKED；N2 正常 off pilot、N3/N6 修補部分完成。
-最新結構化狀態、精確更新時間與 evidence index：`engineering_state.json`。
+2026-12-03，Asia/Taipei。**ACTIVE；Engineering Baseline V2 尚未完成。**
+最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
+分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
-## 本輪已完成
+## 本輪：TS1 Trusted Signing
 
-- 從 `origin/codex/progress-2026-11-29`（c69e78f）接續到
-  `codex/netguard-engineering-v2`，保留原始 source d83a4c4 與 N0。
-- 保存完整 V2 授權計畫的公開去識別版本；原 V1 另存 archive。
-- 官方 `netguard-autonomous-development` 每五小時排程已 create/view/readback。
-  程序鎖實測競爭跳過及死亡釋放；未使用 Bridge、未改 IDS_APPAD。
-- 兩台 VM 的 ED25519 **公用** Host Key 已由登入的 Azure Portal Run Command
-  取得並核對；追加 known_hosts 後 strict OpenSSH 成功。私鑰只交給 OpenSSH。
-- VM01 補齊 GCC13/Make、兩台建使用者 workspace；初始化前後預檢與 VM01
-  apply 重跑 PASS。未改 NSG、sudoers、Kernel、Secure Boot，未啟動 cron/service。
-- 原始模組與最終 2.0.0-dev 均在 Azure `7.0.0-1020-azure` 精確 Headers 上
-  以一般帳號、單工作、W=1 編譯 PASS。source tar 雜湊與 .ko 證據保留。
-- 修補 IPv4/transport 邊界、fragments、PRE_ROUTING transport offset 假設。
-- rate 先過期重置後計入目前封包；port/rate 每窗一次警報；來源槽 lazy reuse、
-  capacity misses 與 64-bit 計數器。仍是啟發式，未宣稱攻擊辨識正確率。
-- 警報在鎖內複製共享資料；核心 ingress 只入 128 筆 FIFO，檔案 I/O 移至
-  ordered worker；暴露 queued/written/dropped/write_errors/depth。
-- 退休帶密碼 argv／遠端清 log/db 的 Windows harness，改為固定 aliases、
-  strict keys、timeout、唯讀 inventory；敏感 evidence 永不提交。
-- Windows Python 回歸 PASS；WSL Python、三個共用 C helper 的 ASan/UBSan
-  及初始化預檢 PASS。100 decoder 邊界案例、20,000 次有界離線 mutation。
-- 正常跨區 TCP/SSH pilot 雙向各 5/5，connect 平均約 101–102 ms，只有
-  NetGuard off 狀態，不能代替防禦或啟用成本驗收。
+- 已依 Microsoft Azure、Ubuntu、Linux Kernel 官方文件確認正式 MOK／sign-file
+  路線與必要條件；自訂 UEFI image 路線需額外 Gallery resources，維持 DEFERRED。
+- 兩台唯讀盤點：UEFI/shim/MokManager、MOK/UEFI public trust、Kernel keyrings、
+  config、Secure Boot enabled、integrity lockdown、runtime sig_enforce=Y。
+- 只有 Canonical 等既有信任，未見 NetGuard enrollment；pending import/delete 空。
+  CONFIG_MODULE_SIG_FORCE 未設不代表 runtime 允許未簽模組。
+- 原始與最新 .ko 都沒有 signer/sig_key/sig_hashalgo 或 signature trailer，未載入。
+- 可行性：`docs/engineering/trusted-signing.md`；一次性人工 SOP：
+  `docs/engineering/trusted-signing-sop.md`。**沒有產生 signing key、匯入 MOK、
+  重開機、修改 Portal、Secure Boot、Lockdown 或 Signature Enforcement。**
+- **人工前置仍受阻**：Azure 上可操作開機前 MokManager 的通道未實證，不能
+  將 OS／GRUB Serial Console 可用當作可註冊證明；不自動進行這些步驟。
 
-## 證據
+## 本輪：規則一致性、事件去重與復原
 
-- 原始建置：`results/processed/20261203T135424Z-d7658a756960/summary.json`
-- 最終建置：`results/processed/20261203T141337Z-bd851514de1e/summary.json`
-- 最終 Linux 離線：`results/processed/20261203T140922Z-58b4cc7eecbf/summary.json`
-- 最終 Windows：`results/processed/20261203T140911Z-697613411e58/summary.json`
-- 其餘環境、初始化與 pilot 見 state evidence index／benchmark-results。
-- `.netguard-local/` 保留 raw、失敗 run 與管理資料；Git 只含公開摘要及 hashes。
+- SQLite event ledger＋desired-state outbox＋cursor＋audit 同交易；state OS lock
+  讓 CLI／四個 shell 入口共用序列化。cursor 推進後，失敗意圖仍 durable 可重試。
+- 新增／刪除必須 query 確認；失敗保持 pending_add/delete。涵蓋實際子程序
+  在 mock external effect 後 os._exit、重新啟動、未知結果 timeout 及資料庫損壞。
+- 新核心警報有 per-load UUID＋序號；重複／輪替後相同 event_id 只計一次。
+  舊無 ID log 的跨 inode 語意去重與 rotation tail drain 仍有限制，明確列出 gap。
+- 專用 NETGUARD_V2、ownership tags、protected source CIDR、SSH RETURN guards。
+  不改他人 INPUT DROP，不 flush 全機規則；orphan owned rule 可明確 rollback。
+- 預設 detect_only，高封包數預設只觀察，永久 ban 預設關閉；live 必須 root-owned
+  受控安裝、owner-only config/state、enforce＋--apply，仍未部署。
+- 舊四個腳本已委派統一 engine；危險 reset/cron/load/ban 等入口明確退休。
+  proc 舊 mirror 標為 unverified，啟發式計數不再標成已確認 DDoS。
+- 文件與可重現合成資料操作：`docs/engineering/rule-lifecycle.md`。
 
-## 阻塞與下一步
+## 本輪驗收與證據
 
-1. **優先獨立工作**：規則 add/delete failure、重複事件、offset checkpoint、
-   重啟／crash recovery 的離線 mock；實作共享序列化、交易狀態、明確規則
-   所有權、管理來源保護與專用 chain。Legacy 腳本尚有確認風險，不啟用 cron。
-2. **BLOCKED**：兩台 Secure Boot enabled、integrity lockdown、sig_enforce=Y，
-   未確認可用 trusted signing path；不載入未簽模組、不改安全政策。
-3. **DEFERRED**：真實 skb/多 CPU/worker/卸載、實際偵測／規則／阻擋與 off/on
-   性能比較；WSL 沒 matching headers，也不是已驗證無出口隔離拓樸。
-4. 規則語義穩定後再做 profiling、唯讀 Dashboard、完整部署生命週期與書審報告。
+- Windows：`20261203T150810Z-7ed818c2a558`，47 tests＝46 PASS＋1 POSIX skip。
+- Linux：`20261203T150830Z-34fe72c9196e`，47 PASS、0 skipped，含真 shell wrappers。
+- 最新 Azure build：`20261203T151349Z-b2c5f776a4d4` PASS；僅建置，未簽署／載入。
+- 最新簽章 metadata：`20261203T151455Z-cd1080d5d7ac`，unsigned／未載入。
+- 完整 trust config：Server `20261203T143936Z-850c59de98be`、Client
+  `20261203T143937Z-fe935118318a`。公開摘要在 `results/processed/<run>/summary.json`。
+- 失敗 runs 保留；raw／公用憑證細節及 host 管理資料在 `.netguard-local/`。
+  舊有效 C sanitizer／正常連線 pilot 未重跑。原始／首輪證據在工程歷史中保留。
+- 上述 policy 是 mock／offline，不是實際 iptables 或封包阻擋 PASS。
 
-只在新程式／失敗／證據改變時重跑相關測試；不要重做 N0 或重複這批有效 run。
-取得鎖、讀進度、保留歷史、完成可用工作、檢查秘密與 diff 後再 commit/push。
-排程未來觸發尚未觀察，需桌面與電腦運作；不承諾五小時後額度恢復。
+## 接續順序
 
-工程程式與證據提交 `d9964315dad7c22be543af205d6e3dc944a8646f` 已 push 至專用分支。
-其後 checkpoint 僅更新進度／鎖操作說明；最新 Git HEAD 由 `git log -1` 取得。
+1. 優先獨立工作：無出口隔離環境的真實 iptables-nft/legacy 相容性規格／驗證；
+   環境不具備則 DEFERRED，不為測試擴大權限、改主機安全設定或 VM 防火牆。
+2. rotation 舊尾端 drain、quota 到限恢復、策略／legacy state migration 的離線
+   故障注入；不刪去重歷史來假裝容量恢復，不接管無標記舊 INPUT rule。
+3. 規則 live rollout／路徑權限／管理連線及回退需額外實證；不因 mock PASS
+   就啟用 cron。UI/Dashboard、完整部署生命週期與最終成果報告尚未完成。
+4. TS1 只等人工確認 console／registration／reboot 窗口；不阻止其他工作，
+   沒有新證據不重複盤點同一信任狀態，也不重做 N0 或既有有效實驗。
+
+官方五小時 Automation 維持 ACTIVE，已 view／讀回核對，仍只用官方排程、
+不使用 Bridge。每次先取得 OS 鎖，完成 checkpoint、測試、秘密檢查與 Git
+同步後再釋放；電腦／桌面應用需運作，不保證額度恢復或未來觸發必然成功。

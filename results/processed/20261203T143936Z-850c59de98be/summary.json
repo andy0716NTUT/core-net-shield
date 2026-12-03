@@ -1,0 +1,188 @@
+{
+  "run_id": "20261203T143936Z-850c59de98be",
+  "host_alias": "netguard-server",
+  "scope": "read_only_trusted_signing_inventory",
+  "started_at": "2026-12-03T14:39:36.160912+00:00",
+  "finished_at": "2026-12-03T14:39:37.738805+00:00",
+  "probe_sha256": "dbb85f02a1f56741bf2a6d257019b2ac79682daf1d94c760be4b08e1a872c75b",
+  "status": "PASS",
+  "raw_sha256": "cf0fbfc0c4b1ec755e224951d01134c59b7ddf3d4cbd3f7479ddadf86a743d85",
+  "observed": {
+    "kernel": "7.0.0-1020-azure",
+    "architecture": "x86_64",
+    "uefi_boot": true,
+    "efivars_present": true,
+    "config": [
+      "CONFIG_EFI=y",
+      "CONFIG_EFI_STUB=y",
+      "CONFIG_EFI_HANDOVER_PROTOCOL=y",
+      "CONFIG_EFI_MIXED=y",
+      "CONFIG_EFI_RUNTIME_MAP=y",
+      "CONFIG_MODULE_SIG_FORMAT=y",
+      "CONFIG_MODULE_SIG=y",
+      "# CONFIG_MODULE_SIG_FORCE is not set",
+      "CONFIG_MODULE_SIG_ALL=y",
+      "# CONFIG_MODULE_SIG_SHA256 is not set",
+      "# CONFIG_MODULE_SIG_SHA384 is not set",
+      "CONFIG_MODULE_SIG_SHA512=y",
+      "# CONFIG_MODULE_SIG_SHA3_256 is not set",
+      "# CONFIG_MODULE_SIG_SHA3_384 is not set",
+      "# CONFIG_MODULE_SIG_SHA3_512 is not set",
+      "CONFIG_MODULE_SIG_HASH=\"sha512\"",
+      "CONFIG_EFI_PARTITION=y",
+      "CONFIG_EFI_ESRT=y",
+      "CONFIG_EFI_VARS_PSTORE=m",
+      "# CONFIG_EFI_VARS_PSTORE_DEFAULT_DISABLE is not set",
+      "CONFIG_EFI_SOFT_RESERVE=y",
+      "CONFIG_EFI_DXE_MEM_ATTRIBUTES=y",
+      "CONFIG_EFI_RUNTIME_WRAPPERS=y",
+      "CONFIG_EFI_BOOTLOADER_CONTROL=m",
+      "CONFIG_EFI_CAPSULE_LOADER=m",
+      "CONFIG_EFI_TEST=m",
+      "CONFIG_EFI_DEV_PATH_PARSER=y",
+      "CONFIG_EFI_RCI2_TABLE=y",
+      "# CONFIG_EFI_DISABLE_PCI_DMA is not set",
+      "CONFIG_EFI_EARLYCON=y",
+      "CONFIG_EFI_CUSTOM_SSDT_OVERLAYS=y",
+      "# CONFIG_EFI_DISABLE_RUNTIME is not set",
+      "CONFIG_EFI_COCO_SECRET=y",
+      "CONFIG_EFI_EMBEDDED_FIRMWARE=y",
+      "CONFIG_EFI_SBAT_FILE=\"\"",
+      "CONFIG_EFI_SECRET=m",
+      "CONFIG_EFIVAR_FS=y",
+      "CONFIG_SECURITY_LOCKDOWN_LSM=y",
+      "CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y",
+      "CONFIG_LOCK_DOWN_IN_SECURE_BOOT=y",
+      "CONFIG_LOCK_DOWN_KERNEL_FORCE_NONE=y",
+      "# CONFIG_LOCK_DOWN_KERNEL_FORCE_INTEGRITY is not set",
+      "# CONFIG_LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY is not set",
+      "CONFIG_INTEGRITY=y",
+      "CONFIG_INTEGRITY_SIGNATURE=y",
+      "CONFIG_INTEGRITY_ASYMMETRIC_KEYS=y",
+      "CONFIG_INTEGRITY_TRUSTED_KEYRING=y",
+      "CONFIG_INTEGRITY_PLATFORM_KEYRING=y",
+      "CONFIG_INTEGRITY_MACHINE_KEYRING=y",
+      "# CONFIG_INTEGRITY_CA_MACHINE_KEYRING is not set",
+      "CONFIG_LOAD_UEFI_KEYS=y",
+      "CONFIG_INTEGRITY_AUDIT=y",
+      "CONFIG_IMA=y",
+      "CONFIG_IMA_KEXEC=y",
+      "CONFIG_IMA_MEASURE_PCR_IDX=10",
+      "CONFIG_IMA_LSM_RULES=y",
+      "CONFIG_IMA_NG_TEMPLATE=y",
+      "# CONFIG_IMA_SIG_TEMPLATE is not set",
+      "CONFIG_IMA_DEFAULT_TEMPLATE=\"ima-ng\"",
+      "# CONFIG_IMA_DEFAULT_HASH_SHA1 is not set",
+      "CONFIG_IMA_DEFAULT_HASH_SHA256=y",
+      "# CONFIG_IMA_DEFAULT_HASH_SHA512 is not set",
+      "CONFIG_IMA_DEFAULT_HASH=\"sha256\"",
+      "# CONFIG_IMA_WRITE_POLICY is not set",
+      "# CONFIG_IMA_READ_POLICY is not set",
+      "CONFIG_IMA_APPRAISE=y",
+      "CONFIG_IMA_ARCH_POLICY=y",
+      "# CONFIG_IMA_APPRAISE_BUILD_POLICY is not set",
+      "CONFIG_IMA_APPRAISE_BOOTPARAM=y",
+      "CONFIG_IMA_APPRAISE_MODSIG=y",
+      "# CONFIG_IMA_KEYRINGS_PERMIT_SIGNED_BY_BUILTIN_OR_SECONDARY is not set",
+      "# CONFIG_IMA_BLACKLIST_KEYRING is not set",
+      "# CONFIG_IMA_LOAD_X509 is not set",
+      "CONFIG_IMA_MEASURE_ASYMMETRIC_KEYS=y",
+      "CONFIG_IMA_QUEUE_EARLY_BOOT_KEYS=y",
+      "CONFIG_IMA_SECURE_AND_OR_TRUSTED_BOOT=y",
+      "# CONFIG_IMA_DISABLE_HTABLE is not set",
+      "CONFIG_IMA_KEXEC_EXTRA_MEMORY_KB=0",
+      "CONFIG_ASYMMETRIC_KEY_TYPE=y",
+      "CONFIG_ASYMMETRIC_PUBLIC_KEY_SUBTYPE=y",
+      "CONFIG_MODULE_SIG_KEY=\"certs/signing_key.pem\"",
+      "CONFIG_MODULE_SIG_KEY_TYPE_RSA=y",
+      "# CONFIG_MODULE_SIG_KEY_TYPE_ECDSA is not set",
+      "CONFIG_SYSTEM_TRUSTED_KEYRING=y",
+      "CONFIG_SYSTEM_TRUSTED_KEYS=\"debian/canonical-certs.pem\"",
+      "CONFIG_SECONDARY_TRUSTED_KEYRING=y",
+      "# CONFIG_SECONDARY_TRUSTED_KEYRING_SIGNED_BY_BUILTIN is not set",
+      "CONFIG_SYSTEM_BLACKLIST_KEYRING=y",
+      "CONFIG_SYSTEM_BLACKLIST_HASH_LIST=\"\"",
+      "# CONFIG_SYSTEM_BLACKLIST_AUTH_UPDATE is not set",
+      "# CONFIG_EFI_PGT_DUMP is not set"
+    ],
+    "lockdown": "none [integrity] confidentiality\n",
+    "sig_enforce": "Y\n",
+    "modules_disabled": "0\n",
+    "module_present": false,
+    "sign_file_available": true,
+    "keyctl_available": true,
+    "packages": {
+      "returncode": 0,
+      "stdout_truncated": false,
+      "stdout": "grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3\nkeyutils 1.6.3-3build1\nmokutil 0.6.0-2build3\nshim \nshim-signed 1.58+15.8-0ubuntu1\n",
+      "stderr": ""
+    },
+    "secure_boot": {
+      "returncode": 0,
+      "stdout_truncated": false,
+      "stdout": "SecureBoot enabled\n",
+      "stderr": ""
+    },
+    "keyring_counts": {
+      ".builtin_trusted_keys": 5,
+      ".secondary_trusted_keys": 2,
+      ".machine": 1,
+      ".platform": 3,
+      ".blacklist": 454
+    },
+    "netguard_in_enrolled_output": false,
+    "pending_new_empty": true,
+    "pending_delete_empty": true,
+    "boot_entry_uses_shim": true
+  },
+  "probe_status": {
+    "secure_boot": {
+      "returncode": 0,
+      "status": null
+    },
+    "mok_enrolled": {
+      "returncode": 0,
+      "status": null
+    },
+    "mok_pending_new": {
+      "returncode": 0,
+      "status": null
+    },
+    "mok_pending_delete": {
+      "returncode": 0,
+      "status": null
+    },
+    "firmware_db": {
+      "returncode": 0,
+      "status": null
+    },
+    "firmware_kek": {
+      "returncode": 0,
+      "status": null
+    },
+    "boot_order": {
+      "returncode": 0,
+      "status": null
+    },
+    "packages": {
+      "returncode": 0,
+      "status": null
+    },
+    "openssl": {
+      "returncode": 0,
+      "status": null
+    },
+    "keyring_listing": {
+      "returncode": 0,
+      "status": null
+    },
+    "efi_public_boot_binaries": {
+      "returncode": 0,
+      "status": null
+    },
+    "keyring_counts": {
+      "returncode": null,
+      "status": null
+    }
+  }
+}

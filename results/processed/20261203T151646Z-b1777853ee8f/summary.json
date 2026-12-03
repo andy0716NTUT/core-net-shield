@@ -1,0 +1,19 @@
+{
+  "run_id": "20261203T151646Z-b1777853ee8f",
+  "scope": "official_view_and_local_config_readback_not_future_trigger_evidence",
+  "automation_id": "netguard-autonomous-development",
+  "status": "ACTIVE",
+  "interval_hours": 5,
+  "execution_environment": "local",
+  "project_match": true,
+  "model": "gpt-6.2",
+  "reasoning_effort": "high",
+  "created_at_unchanged": 1796304948343,
+  "prompt_sha256": "e18d990b8ee101cd5ed4781eb976c0d6d4a515352b4c4d192e8c0e73f089f8de",
+  "config_sha256": "9d41a60c248a7bc79770f91f6cacbd5deb43be422eaabbae139de3f73e1376cc",
+  "plan_sha256": "f7cf6223c1f61e80c7172884daac043234237a56c21a9001231c3dae12689081",
+  "verified_at": "2026-12-03T23:16:46.132060+08:00",
+  "effective_concurrency": 1,
+  "bridge_used": false,
+  "settings_mutated": false
+}

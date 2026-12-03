@@ -100,8 +100,8 @@ static int net_guard_proc_show(struct seq_file *m, void *v)
 
     /* 功能32: 顯示偵測次數 */
     seq_printf(m, "Detection Statistics:\n");
-    seq_printf(m, "  Port Scan : %lld\n", atomic64_read(&g_portscan_count));
-    seq_printf(m, "  DDoS      : %lld\n\n", atomic64_read(&g_ddos_count));
+    seq_printf(m, "  Port Activity : %lld\n", atomic64_read(&g_portscan_count));
+    seq_printf(m, "  High Packet Count : %lld\n\n", atomic64_read(&g_ddos_count));
     seq_printf(m, "Source Capacity Misses: %lld\n", atomic64_read(&g_source_capacity_misses));
     logger_get_stats(&events);
     seq_printf(m, "Event Queue Depth: %u / 128\n", events.queue_depth);
@@ -110,7 +110,7 @@ static int net_guard_proc_show(struct seq_file *m, void *v)
                events.dropped, events.write_errors);
 
     /* 功能33: 顯示目前封鎖 IP */
-    seq_puts(m, "Currently Blocked IPs:\n");
+    seq_puts(m, "Legacy Sync Entries (unverified firewall state):\n");
 
     spin_lock_irqsave(&blocked_ip_lock, flags);
     if (blocked_ip_count == 0) {

@@ -1,5 +1,25 @@
 # 已取得的驗證結果
 
+## 後續增補：Trusted Signing 與規則復原
+
+2026-12-03 第二輪：信任盤點 Server `20261203T143936Z-850c59de98be`、
+Client `20261203T143937Z-fe935118318a`，唯讀確認 UEFI/shim/MOK/keyrings。
+sign_file 存在不等於已註冊；沒有生成私鑰、MOK import、重開機或信任變更。
+官方依據及一次性 SOP 分別在 trusted-signing.md／trusted-signing-sop.md。
+
+最終 policy 回歸 Windows `20261203T150810Z-7ed818c2a558`：47 tests，
+46 PASS、1 項 POSIX wrapper 明確 SKIPPED；Linux
+`20261203T150830Z-34fe72c9196e`：47 PASS、0 skipped。包含真正子程序
+中止後恢復，但 external effect 為檔案／命令替身，沒有真實防火牆操作。
+初期 readonly SQLite 連線未關閉已修補；盤點 fixture 的 Windows path/platform
+隔離問題保留 FAIL runs `20261203T145457Z-f76d39d1a171`、
+`20261203T145528Z-ce4dec7fc34e`，之後新 run 通過，不覆寫失敗證據。
+
+Kernel event_id + honest proc labels 的最後 Azure build
+`20261203T151349Z-b2c5f776a4d4` PASS；仍未簽署／載入。C helper 未改，沿用
+下面既有 sanitizer 證據，沒有因排程重做原始網路 pilot 或相同 sanitizer。
+具體能力／故障限制見 rule-lifecycle.md，不能把 SQL／mock PASS 當 blocking PASS。
+
 2026-12-03。以下都是實際 run；沒有將未載入模組的結果列成防禦 PASS。
 
 ## Kernel 建置

@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Transactional policy CLI. Defaults to detect-only; live apply is opt-in."""
+from __future__ import annotations
+import argparse
+from contextlib import closing
+import json
+import os
+from pathlib import Path
+import sqlite3
+import stat
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from netguard.policy import Engine, Policy, PolicyError, ipv4, strict_json
+from netguard.firewall import Iptables
+from tools.engineering_lock import acquire, BusyError
+
+
+def trusted_path(path, *, directory=False, private=False):
+    if path.is_symlink() or not path.exists():
+        raise PolicyError("live path missing or symbolic link")
+    value = path.stat()
+    if value.st_uid != 0 or value.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        raise PolicyError("live paths must be root-owned and not group/world writable")
+    if private and value.st_mode & 0o077:
+        raise PolicyError("live configuration/state must have owner-only permissions")
+    if directory != path.is_dir():
+        raise PolicyError("incorrect live path type")
+    for parent in set(path.absolute().parents) | set(path.resolve().parents):
+        if parent.is_symlink():
+            raise PolicyError("live parent symlink refused")
+        value = parent.stat()
+        if value.st_uid != 0 or value.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+            raise PolicyError("unsafe live parent directory")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--state-dir", type=Path, required=True)
+    parser.add_argument("--apply", action="store_true", help="Explicit live enforcement; requires root-owned installation")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("status")
+    ingest = commands.add_parser("ingest")
+    ingest.add_argument("--alerts", type=Path, required=True)
+    commands.add_parser("reconcile")
+    commands.add_parser("expire")
+    unban = commands.add_parser("unban")
+    unban.add_argument("source_ip")
+    rollback = commands.add_parser("rollback", help="Remove owned blocks, including orphans; leaves guarded chain")
+    rollback.add_argument("--confirm", action="store_true", help="Required for live project-wide rollback")
+    args = parser.parse_args(argv)
+    engine = None
+    try:
+        policy = Policy.parse(strict_json(args.config.read_text(encoding="utf-8")))
+        if args.command == "status":
+            database = args.state_dir / "policy.sqlite3"
+            if not database.exists():
+                print(json.dumps({"status": "NOT_INITIALIZED", "mode": policy.mode}))
+            else:
+                if database.is_symlink():
+                    raise PolicyError("database symlink refused")
+                with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                    db.row_factory = sqlite3.Row
+                    mode = db.execute("SELECT value FROM meta WHERE key='mode'").fetchone()[0]
+                    print(json.dumps({"mode": mode, "status": "READ_ONLY_STATE_NOT_LIVE_FIREWALL",
+                        "event_count": db.execute("SELECT count(*) FROM events").fetchone()[0],
+                        "bans": [dict(row) for row in db.execute("SELECT * FROM bans ORDER BY ip")]}))
+            return 0
+        if (policy.mode == "enforce") != args.apply:
+            raise PolicyError("mode=enforce and --apply must both be explicit; use separate detect-only state")
+        if args.apply and args.command == "rollback" and not args.confirm:
+            raise PolicyError("live rollback requires --confirm")
+        if args.state_dir.is_symlink():
+            raise PolicyError("state directory symlink refused")
+        if args.apply:
+            if os.name != "posix" or os.geteuid() != 0:
+                raise PolicyError("live enforcement requires a controlled Linux root installation")
+            trusted_path(args.config, private=True)
+            trusted_path(args.state_dir, directory=True, private=True)
+            for state_file in (args.state_dir / "policy.sqlite3", args.state_dir / "policy.lock"):
+                if state_file.exists() or state_file.is_symlink():
+                    trusted_path(state_file, private=True)
+            for path in (Path(__file__), ROOT / "netguard/__init__.py", ROOT / "netguard/policy.py",
+                         ROOT / "netguard/firewall.py", ROOT / "tools/__init__.py", ROOT / "tools/engineering_lock.py"):
+                trusted_path(path)
+            if args.command == "ingest":
+                trusted_path(args.alerts)
+            if "SSH_CONNECTION" in os.environ:
+                connection = os.environ["SSH_CONNECTION"].split()
+                if len(connection) != 4 or not connection[3].isdigit() or int(connection[3]) not in policy.ssh_ports:
+                    raise PolicyError("current SSH server port missing from ssh_ports")
+                source = ipv4(connection[0])
+                if not policy.protected(source):
+                    raise PolicyError("current SSH management source missing from protected_sources")
+        else:
+            args.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.umask(0o077)
+        lock = args.state_dir / "policy.lock"
+        if lock.is_symlink():
+            raise PolicyError("state lock symlink refused")
+        with acquire(lock):
+            engine = Engine(args.state_dir / "policy.sqlite3", policy, Iptables(policy) if args.apply else None)
+            outcome = {}
+            if args.command == "ingest":
+                outcome["ingestion"] = engine.ingest(args.alerts)
+            elif args.command == "expire":
+                engine.expire()
+            elif args.command == "unban":
+                engine.unban(args.source_ip)
+            elif args.command == "rollback":
+                engine.rollback()
+            outcome["reconciliation"] = engine.reconcile()
+            outcome["mode"] = policy.mode
+            print(json.dumps(outcome))
+            return 1 if outcome["reconciliation"]["errors"] else 0
+    except BusyError:
+        print(json.dumps({"status": "SKIPPED_ACTIVE_POLICY_PROCESS"}))
+        return 3
+    except (PolicyError, ValueError, OSError, sqlite3.Error) as exc:
+        print(json.dumps({"status": "ERROR", "reason": str(exc)}), file=sys.stderr)
+        return 2
+    finally:
+        if engine:
+            engine.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

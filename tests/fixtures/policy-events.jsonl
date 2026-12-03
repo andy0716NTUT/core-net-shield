@@ -1,0 +1,4 @@
+{"event_id":"example-port-0001","source_ip":"198.51.100.2","reason":"port_activity"}
+{"event_id":"example-port-0001","source_ip":"198.51.100.2","reason":"port_activity"}
+{"event_id":"example-rate-0001","source_ip":"198.51.100.3","reason":"high_packet_count"}
+{"event_id":"example-management-0001","source_ip":"192.0.2.10","reason":"port_activity"}

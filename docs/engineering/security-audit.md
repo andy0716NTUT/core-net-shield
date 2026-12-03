@@ -10,11 +10,11 @@
 | 中：共享埠資料解鎖後被讀取／重置 | 多 CPU 同來源警報可在解鎖後競爭 | 呼叫者快照及 once-per-window suppression，移除解鎖後共享資料存取 | 靜態邏輯及編譯證據，Kernel 併發驗收 DEFERRED |
 | 中：低速封包跨窗累積 | 舊 rate 邏輯超過一秒才看全部 count，長時間慢速可誤報 | 先過期重置、再計目前封包；到達門檻即警報；精確邊界與慢速測試 PASS | 固定窗邊界有盲點；數量訊號不能證明惡意 |
 | 中：來源狀態永久佔滿 | 不活躍來源不回收，後續來源無法追蹤 | 60 秒 lazy reuse、容量 misses counter；編譯 PASS | 線性掃描成本未 profiling，來源輪替仍可能使追蹤不足 |
-| 高：規則與平面狀態不一致 | offset 提前提交、刪除失敗仍標解除、INPUT 規則所有權不足 | **OPEN**，未修改既有規則程式；兩台 VM 未啟用其 cron | 下一項優先工作：mock 故障注入＋共享鎖／交易／專用 chain |
+| 高：規則與平面狀態不一致 | 舊 offset 提前提交、刪除失敗仍標解除、INPUT 規則所有權不足 | 新 SQLite ledger/outbox/cursor 同交易、OS lock、pending 重試與 verified state；專用 chain、source/SSH guards；離線故障／真子程序退出測試 PASS | 真實 iptables／rollout OPEN；兩台未啟用 cron；不自動遷移或刪除舊未標記規則 |
 
 邊界：外部封包不可信；Kernel 處理後的事件仍須經政策驗證，不能直接視為
-封鎖授權。log、offset、violation DB、執行 root cron 的程式路徑必須由受控
-部署保護。原有 shell 腳本仍待修補，因此目前只初始化與編譯，不啟用封鎖。
+封鎖授權。log、SQLite state、執行權限與程式路徑必須由受控部署保護。
+shell 入口已委派新 engine；本輪僅離線／mock 規則驗證，未啟用 VM 封鎖。
 
 Azure Host Key 信任由已登入 Portal 的 VM Run Command 唯讀取得 **公用**
 ED25519 key，再 pin 到本機 known_hosts；未關閉嚴格檢查，未讀取私鑰。

@@ -5,8 +5,10 @@
   NetGuard on/off 性能比較。不得停用 Secure Boot 或改信任政策來通過測試。
 - **DEFERRED**：既有 WSL 沒有 matching Kernel Headers；可作離線 C/Python
   驗證，不是隔離網路環境。沒有封閉無出口拓樸，不做異常／高負載流量測試。
-- **OPEN**：Legacy shell offset/狀態交易、刪除失敗、規則所有權與 SSH
-  管理來源保護，尚未修補。兩台未部署自動封鎖 cron，下一輪優先處理。
+- **PARTIAL / OPEN runtime**：舊 shell 已由 SQLite engine 取代，transaction、
+  去重、重試、專用 chain 與管理 guards 有離線／mock 證據；未驗收真實
+  iptables-nft/legacy rendering、rollout、設定 migration、資料保留／quota
+  到限復原。兩台仍未部署自動封鎖 cron，不由 mock 推論實際 blocking。
 - 固定窗警報有窗邊界盲點；TCP/UDP 共用埠集合；來源 IP 不等於使用者；
   高封包數不等於攻擊。沒有誤判率、真實 detector recall 或阻擋率證據。
 - Source table 仍為線性鎖內查找；256 slots/表；60 秒 lazy reuse。沒有
@@ -18,8 +20,12 @@
   不代表封包通過後續防火牆；proc mirror 不代表 iptables 已生效。
 - Kernel 編譯的 BTF 因缺少 vmlinux/pahole 被略過；模組 .ko 已建立，
   警告留存。這不代表動態核心分析或模組載入已成功。
-- UI/Dashboard、完整 CLI 重建、交易式規則服務、完整卸載回退、最終
-  書審報告尚未完成，不以規劃文件冒充可用功能。
+- V2 CLI 及交易式規則 engine 已實作；舊高風險 shell 命令部分退休，
+  live installer、完整卸載、UI/Dashboard、最終書審報告尚未完成。
+- TS1 官方機制／唯讀信任盤點及人工 SOP 完成，但 MokManager 的 Azure
+  開機前控制台實際可操作性未驗證；不自動建立／匯入 signing key 或重開機。
+- 舊無 event_id 的歷史 log 跨 inode replay 不能保證語意去重；新 Kernel
+  ID 與 JSONL ledger 已有 parser 測試，producer runtime 仍待簽章後驗收。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

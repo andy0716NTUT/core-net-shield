@@ -26,3 +26,7 @@ desktop.ini
 .netguard-local/
 __pycache__/
 *.py[cod]
+*.sqlite3
+*.sqlite3-*
+*.priv
+.netguard-signing/

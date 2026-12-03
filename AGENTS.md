@@ -40,9 +40,18 @@ Both VMs enforce module signatures; no trusted signing path is confirmed.
 Do not load the module until that blocker and safe rollback are resolved within
 existing authorization. Do not try to bypass Secure Boot/lockdown.
 
-The legacy rule scripts have unresolved state/ownership issues. Do not enable
-their cron or live blocking until failure recovery, dedicated rule ownership and
-SSH management protection have meaningful tests. Never flush a host firewall.
+TS1 Trusted Signing is now an explicit work item. Read
+docs/engineering/trusted-signing.md and trusted-signing-sop.md. Trust inventory
+is read-only. Signing identity creation, MOK enrollment, reboot and Azure Portal
+changes are operator-only pending steps, not autonomous actions. Do not repeat
+unchanged trust inventories; continue independent engineering while TS1 waits.
+
+Rule scripts now delegate to the SQLite policy engine. Read
+docs/engineering/rule-lifecycle.md. Default is detect_only. Its transaction,
+deduplication, recovery, owned chain and management guards have offline/mock
+tests; real iptables rendering, isolated runtime and controlled rollout remain
+unverified. Do not enable cron or live blocking based on mock evidence. Never
+flush a host firewall; do not import/delete legacy untagged INPUT rules.
 Use offline C/Python and mock fault injection for abnormal cases. WSL is not a
 verified isolated no-egress network environment.
 

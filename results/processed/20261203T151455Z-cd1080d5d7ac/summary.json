@@ -1,0 +1,20 @@
+{
+  "run_id": "20261203T151455Z-cd1080d5d7ac",
+  "release_run_id": "20261203T151349Z-b2c5f776a4d4",
+  "scope": "read_only_signature_metadata_not_trust_verification",
+  "started_at": "2026-12-03T15:14:55.756182+00:00",
+  "status": "PASS",
+  "data": {
+    "module_sha256": "690539927ff71601f8899c6a00fe0f91d5d1ed5773dc70ac8be943e290d26be7",
+    "metadata": {
+      "signer": "",
+      "sig_key": "",
+      "sig_hashalgo": "",
+      "vermagic": "7.0.0-1020-azure SMP preempt mod_unload modversions"
+    },
+    "signature_trailer_present": false,
+    "module_loaded": false
+  },
+  "finished_at": "2026-12-03T15:14:56.817936+00:00",
+  "raw_sha256": "0cce84d545a9ae319d0c28c140fa3f3dcc79a1d999bff7e3001daf3c255ea3b2"
+}

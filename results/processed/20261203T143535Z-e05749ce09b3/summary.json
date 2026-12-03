@@ -1,0 +1,91 @@
+{
+  "run_id": "20261203T143535Z-e05749ce09b3",
+  "host_alias": "netguard-client",
+  "scope": "read_only_trusted_signing_inventory",
+  "started_at": "2026-12-03T14:35:35.347772+00:00",
+  "finished_at": "2026-12-03T14:35:38.423689+00:00",
+  "probe_sha256": "c4cb8503bdf1852ccbbdbf6677d2d290bb4a13d3a6e1e40310a1424f28c8fd95",
+  "status": "PASS",
+  "raw_sha256": "1b4682460f42a4b2571e6064cbfd5d7e6c8fa3be64397d9486feabddb39edb2d",
+  "observed": {
+    "kernel": "7.0.0-1020-azure",
+    "architecture": "x86_64",
+    "uefi_boot": true,
+    "efivars_present": true,
+    "config": [
+      "CONFIG_EFI=y",
+      "CONFIG_EFI_STUB=y",
+      "CONFIG_EFI_HANDOVER_PROTOCOL=y",
+      "CONFIG_EFI_MIXED=y",
+      "CONFIG_EFI_RUNTIME_MAP=y",
+      "CONFIG_MODULE_SIG_FORMAT=y",
+      "CONFIG_MODULE_SIG=y",
+      "CONFIG_MODULE_SIG_ALL=y",
+      "CONFIG_MODULE_SIG_SHA512=y",
+      "CONFIG_MODULE_SIG_HASH=\"sha512\"",
+      "CONFIG_EFI_PARTITION=y"
+    ],
+    "lockdown": "none [integrity] confidentiality\n",
+    "sig_enforce": "Y\n",
+    "modules_disabled": "0\n",
+    "module_present": false,
+    "sign_file_available": true,
+    "keyctl_available": true,
+    "packages": {
+      "returncode": 0,
+      "stdout": "grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3\nkeyutils 1.6.3-3build1\nmokutil 0.6.0-2build3\nshim \nshim-signed 1.58+15.8-0ubuntu1\n",
+      "stderr": ""
+    },
+    "secure_boot": {
+      "returncode": 0,
+      "stdout": "SecureBoot enabled\n",
+      "stderr": ""
+    }
+  },
+  "probe_status": {
+    "secure_boot": {
+      "returncode": 0,
+      "status": null
+    },
+    "mok_enrolled": {
+      "returncode": 0,
+      "status": null
+    },
+    "mok_pending_new": {
+      "returncode": 0,
+      "status": null
+    },
+    "mok_pending_delete": {
+      "returncode": 0,
+      "status": null
+    },
+    "firmware_db": {
+      "returncode": 0,
+      "status": null
+    },
+    "firmware_kek": {
+      "returncode": 0,
+      "status": null
+    },
+    "boot_order": {
+      "returncode": 0,
+      "status": null
+    },
+    "packages": {
+      "returncode": 0,
+      "status": null
+    },
+    "openssl": {
+      "returncode": 0,
+      "status": null
+    },
+    "keyring_listing": {
+      "returncode": 0,
+      "status": null
+    },
+    "efi_public_boot_binaries": {
+      "returncode": 0,
+      "status": null
+    }
+  }
+}

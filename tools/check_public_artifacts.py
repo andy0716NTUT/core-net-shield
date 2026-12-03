@@ -20,7 +20,7 @@ def main():
     for name in sorted(paths):
         path = ROOT / name
         if (set(Path(name).parts) & {".ssh", ".netguard-local", ".aws"}) or path.suffix.lower() in (
-                ".pem", ".key", ".pfx", ".p12"):
+                ".pem", ".key", ".priv", ".pfx", ".p12"):
             failures.append((name, "private path; contents not read"))
             continue
         if path.is_file() and not path.is_symlink():

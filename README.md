@@ -4,7 +4,8 @@ Linux IPv4 流量異常監控與使用者空間防火牆管理工程專案。
 開發分支：`codex/netguard-engineering-v2`。目前為 **V2 開發中**，尚未完成防禦系統驗收。
 
 實際流程：`init_net PRE_ROUTING → 有界 IPv4 解析 → 固定時間窗偵測 →
-128 筆背景事件佇列 → alert.log → 使用者空間腳本 → iptables INPUT`。
+128 筆背景事件佇列 → alert.log + event_id → SQLite ledger/outbox →
+專用 NETGUARD_V2 Chain → iptables INPUT`。
 Hook 一律回傳 `NF_ACCEPT`；偵測、事件寫入、規則建立與實際阻擋是不同階段。
 來源高封包數或多目的埠活動是啟發式訊號，不能直接認定惡意行為。
 
@@ -21,7 +22,11 @@ Hook 一律回傳 `NF_ACCEPT`；偵測、事件寫入、規則建立與實際阻
 指定 VM 啟用 Secure Boot、integrity lockdown 與強制模組簽章。
 尚無可信的模組簽章途徑，**未載入模組**；封包偵測、實際阻擋、
 啟用前後性能與模組生命周期驗收仍為 BLOCKED／DEFERRED。
-目前 shell 規則交易及所有權問題也尚未修補，因此未安裝 cron 或啟動自動封鎖。
+V2 規則交易、事件去重、失敗復原、專用 chain 與管理來源保護已有離線／mock
+驗證；真實 iptables 相容性及 rollout 仍未驗收，未安裝 cron 或啟動自動封鎖。
+
+Trusted Signing 已另列 TS1：官方機制與兩台 UEFI/shim/MOK/keyrings 唯讀盤點
+完成，一次性人工 SOP 已備妥。沒有建立 signing key、註冊 MOK、重開機或改 Portal。
 
 ## 安全預檢與離線驗證
 
@@ -33,6 +38,17 @@ python tools/test_net_guard_windows.py --host netguard-client
 python tools/initialize_remote.py --host netguard-server
 python tools/run_offline_checks.py
 ```
+
+V2 policy 的合成資料範例（detect-only，不執行防火牆）：
+
+```powershell
+python tools/netguard_policy.py --config config/policy.example.json --state-dir .netguard-local/policy-demo ingest --alerts tests/fixtures/policy-events.jsonl
+python tools/netguard_policy.py --config config/policy.example.json --state-dir .netguard-local/policy-demo status
+python tools/run_policy_checks.py
+```
+
+政策／簽章盤點程式改動時用 run_policy_checks，不重跑未改動的 C sanitizer 或
+網路 pilot。舊 shell 命令部分退休，四個入口統一使用新 SQLite engine，見規則文件。
 
 Linux 一般帳號（不需要 root，無網路流量）：
 
@@ -54,8 +70,10 @@ Linux GCC 可用時會編譯三個正式共用 C helper 的 sanitizer 測試；W
 - [實際架構](docs/engineering/system-architecture.md)、[能力矩陣](docs/engineering/defense-capabilities.md)
 - [環境與初始化](docs/engineering/environment-validation.md)、[部署步驟](docs/engineering/deployment-guide.md)
 - [安全稽核](docs/engineering/security-audit.md)、[限制](docs/engineering/limitations.md)
+- [Trusted Signing 可行性](docs/engineering/trusted-signing.md)、[人工 SOP](docs/engineering/trusted-signing-sop.md)
+- [規則生命週期與故障驗收](docs/engineering/rule-lifecycle.md)
 - [官方排程與程序鎖](docs/engineering/scheduling.md)、[原始 N0 稽核](docs/engineering/baseline-audit.md)
 
-`kernel/` 是核心模組；`scripts/` 保留原有 CLI 與規則處理腳本；
+`kernel/` 是核心模組；`scripts/` 是 V2 CLI 委派入口；`netguard/` 是 policy/rule engine；
 `tools/` 是有界預檢／建置／驗證工具；`tests/` 為離線回歸。
 舊版操作流程可由原始基線 `d83a4c4` 查閱，不應當作 V2 已驗收的部署手冊。

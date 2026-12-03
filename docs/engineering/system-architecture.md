@@ -13,9 +13,9 @@ flowchart TD
     H --> I[Ordered workqueue in process context]
     I --> J[Append alert.log]
     F --> Z
-    J --> K[Legacy user-space autoblock script]
-    K --> L[iptables INPUT rules]
-    K --> M[Flat-file state and proc mirror]
+    J --> K[Strict event parser and source protection]
+    K --> M[SQLite ledger + desired state + cursor + audit]
+    M --> L[Verified owned NETGUARD_V2 rules and INPUT jump]
     L --> N[Local-host ingress filtering]
 ```
 
@@ -43,9 +43,12 @@ drain/destroy 專用 workqueue。停止 producer 後才 drain，避免釋放仍�
 的 worker；檔案系統永久卡住仍可能影響 unload，未聲稱已消除所有阻塞。
 workqueue 設計依據 [Linux 官方文件](https://docs.kernel.org/core-api/workqueue.html)。
 
-`/proc/net_guard` 的封鎖清單只是腳本同步的 mirror；規則是否生效以防火牆
-及受控連線證據為準。Hook 綁定 init_net，不保證其他 namespace 的流量受到
+`/proc/net_guard` 保留的舊 sync entries 明確標示為未驗證 metadata；V2 policy
+不再寫該 mirror。CLI 查 SQLite 的 desired／最後 verified rule state，真正
+規則與阻擋仍須防火牆及受控連線驗證。警報是每次 module load UUID＋序號的
+event_id；cursor 與待套用意圖以 SQL transaction 保存，詳見 rule-lifecycle。
+Hook 綁定 init_net，不保證其他 namespace 的流量受到
 觀察；INPUT 也不等於 FORWARD 或全主機所有流量。
 
-尚未實作的候選：交易式 policy/rule manager、受控 API、Web Dashboard。
-這些不應畫入已完成資料路徑。
+policy/rule manager 已實作並有離線／mock 證據，真實 iptables 與 producer runtime
+尚未驗收。受控 Web API、Dashboard 尚未實作，不能畫入已完成資料路徑。

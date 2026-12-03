@@ -93,3 +93,68 @@ build release directories 保留研究證據。VM 仍 running，未讀到即時�
 main 未修改、未 force push、未自動 merge；完整 raw／Host Key／管理資料未提交。
 本 checkpoint 的文件提交可由 git HEAD 追溯，不在檔案內自我引用尚未產生的 SHA。
 保存完成後釋放本輪 OS lock；下一輪仍先以 OS 實際鎖狀態取得，不靠 stale PID 或進度字串。
+
+## 2026-12-03：TS1 評估與交易式規則管理
+
+【執行日期及時間】2026-12-03，Asia/Taipei；個別 run 保存 UTC 起訖，最新
+本地時區 checkpoint 時間於 engineering_state.json。沿用已授權專用工程分支。
+
+【本次目標】新增 Trusted Signing 工程工作及人工 SOP，唯讀盤點現有信任；
+同時完成可獨立進行的規則一致性、事件去重、失敗恢復與管理來源保護。
+
+【實際完成工作】查閱 Microsoft／Ubuntu／Kernel 官方原文；透過 strict SSH
+唯讀取得兩台 UEFI/shim/MOK/Keyrings/config；建立兩份 TS1 文件。實作 SQLite
+ledger/outbox/cursor/audit、共用 OS policy lock、typed config/event validation、
+唯一事件 ID、reconciliation、expiry、unban／owned rollback、專用 Chain adapter。
+四個舊 shell 入口全面委派新 CLI，退役 direct INPUT／flat-file 的危險操作。
+
+【技術決策及理由】不為簽章關閉保護。MOK 有正式依據，但缺已驗證的 Azure
+開機前 MokManager 操作通道，key creation/import/reboot/Portal 保留 operator-only。
+SQL 一次提交 cursor 與意圖，而非等待外部 firewall 的假原子交易；持久 pending
+狀態支援 external effect 與確認之間的 crash。default detect_only、high packet
+count observe-only、永久 ban opt-in，避免將啟發式訊號自動當作惡意。
+
+【系統架構改善】同一 policy DB 取代多個 flat-file authority；新 Kernel log
+使用隨機 per-load UUID＋序號，供跨檔 replay 去重；proc mirror 改成明確的
+unverified legacy metadata，不再冒充規則狀態。Kernel hook 仍 NF_ACCEPT。
+
+【防禦能力改善】精確 owned NETGUARD_V2 rules、管理 CIDR 與 SSH RETURN guards，
+query 失敗不當不存在；刪除未確認不標 inactive。未知結果重試不新增 duplicate；
+rollback 包含 orphan owned rules，保留外部同 IP INPUT DROP。沒有 live blocking。
+
+【效能量測結果】無新 PPS、off/on、CPU overhead 或反應延遲數字；不將測試
+耗時或 verified_sources 數量當作性能／新增規則數／packet drop 數。
+原始 C helper sanitizer 與跨區正常 pilot 未改動，不重跑來製造進度。
+
+【安全及可靠性改善】root-controlled live code/config/state/alert 路徑；owner-only
+state/config、拒絕 unsafe path/symlink、explicit enforce＋--apply、全專案 rollback
+另需確認旗標。DB quota、批次與 line limit、source admission limit；到限明確
+失敗，不靜默跳過。簽章私鑰沒有產生、讀取或提交，UEFI／信任狀態未改動。
+
+【測試與驗收證據】Windows final `20261203T150810Z-7ed818c2a558` 47 tests，
+46 PASS＋1 POSIX skip；Linux `20261203T150830Z-34fe72c9196e` 47 PASS。
+包括 batch rollback、ID collision、partial lines、rotation、add/delete/query
+failure、未知結果 timeout、source protection、orphan rollback、OS lock、腐損 DB、
+以及真 os._exit 在檔案 mock side effect 後恢復。沒有實際 iptables 變更。
+Kernel final build `20261203T151349Z-b2c5f776a4d4` PASS，signature metadata
+`20261203T151455Z-cd1080d5d7ac` 確認 unsigned／未載入。
+完整 trust inventories：`20261203T143936Z-850c59de98be`／
+`20261203T143937Z-fe935118318a`。初期 inventory 的 config 長度不足已修正，
+用新 run 保留完整配置，舊 run 不覆寫。初期 Windows readonly SQLite 未 close
+導致 WinError 32，已修正並增加 corrupt-state／實際程序復原測試；盤點 fixture
+跨平台 mock 的兩次 FAIL run 保存後修正，沒有把失敗改為 PASS。
+
+【Git Commit】有效程式、文件與去識別摘要在本輪 commit/push 後另記 checkpoint；
+執行時的 source hashes 及起始 Git SHA 保留在每個 run，與 dirty-tree 差異分開。
+
+【已知問題及限制】MokManager 操作性／註冊仍須人工；未簽模組未載入。真實
+iptables rendering、live 路徑／管理連線／rollback 未驗收；未部署 cron。部分
+chain 初始化在 marker 前中斷會要求人工核對，不能自動接管。舊無 ID 的跨
+inode replay、rotation 尾端 drain、同 prefix copytruncate 的完整辨識仍有限。
+policy fingerprint 綁 DB，設定 migration／quota 到限恢復及完整 uninstall 待做。
+DB snapshot 不代表即時 firewall，own rule absent 不代表外部規則已放行。
+沒有新 Azure resources／NSG／security changes，沒有 DoS／異常流量測試。
+
+【下一步】先處理可獨立進行的真實隔離 backend 規格、rotation/quota/migration
+故障復原與 readonly 管理介面；不要等 TS1 才繼續，也不重複已有有效證據。
+五小時 Automation 已讀回且維持原 id/interval/ACTIVE，沒有 Bridge 或重複排程。

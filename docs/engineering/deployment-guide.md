@@ -1,7 +1,9 @@
 # 已驗證的初始化與建置流程
 
-目前僅驗收「測試機初始化＋模組編譯」。規則服務安裝、start/stop/uninstall、
-模組載入與正式使用手冊尚未驗收，不提供當作已支援的操作指令。
+目前驗收「測試機初始化＋模組編譯」及「V2 policy 離線／mock」。規則服務
+live 安裝、start/stop/uninstall、模組載入與正式使用手冊尚未驗收。
+新 CLI 的安全 detect-only 範例見 rule-lifecycle.md；TS1 人工一次性流程見
+trusted-signing-sop.md，尚未執行註冊／重開機／Portal 變更。
 
 1. 本機 Windows OpenSSH config 依使用者提供的兩台專用 VM 建立
    `netguard-server`／`netguard-client`。保留其他 Host 設定，私鑰僅由 OpenSSH 使用。
@@ -50,5 +52,6 @@
 本次新增工具依賴是標準 Ubuntu packages，不自動 apt purge，避免影響共享依賴。
 原始程式 `d83a4c4` 與獨立 build directory 保留，變更版本不覆寫舊證據。
 
-任何未來部署前，先完成規則所有權、管理連線保護與交易式恢復；不要執行舊
-README 的 root cron／清空狀態流程。禁止全機 iptables flush。
+規則所有權、管理連線 guards 與交易恢復已有 mock 證據；正式 rollout 前還需
+真實 iptables 相容性、路徑權限、管理連線與回退驗收。舊 shell 的危險入口已
+退休，不沿用 root cron／清空狀態方式。禁止全機 iptables flush。

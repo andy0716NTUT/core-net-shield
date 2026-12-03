@@ -1,5 +1,16 @@
 # NetGuard 自主開發、系統驗證與工程優化計畫 V2.0
 
+## 2026-12-03 增補：TS1 Kernel Module Trusted Signing
+
+依使用者新增指示，先查 Microsoft Azure、Ubuntu、Linux Kernel 官方文件，
+唯讀盤點兩台現有 VM 的 UEFI/shim/MOK/Kernel keyring 與模組簽章設定。
+評估保留 Secure Boot 的 NetGuard 專用簽章與版本重建，保存不可覆寫證據。
+工作及一次性 SOP：`docs/engineering/trusted-signing.md`、`trusted-signing-sop.md`。
+需要金鑰註冊、重新開機或 Azure Portal 變更時，只整理 SOP，不自行執行。
+不得關閉 Secure Boot／Lockdown／Signature Enforcement，不得提交簽章私鑰。
+TS1 受阻也必須接續規則一致性、事件去重、故障復原、專用 Chain、管理來源
+保護與離線回歸；維持既有五小時官方 Automation，完全不使用 Codex Bridge。
+
 ## 1. 專案定位與核心目標
 
 Repository：

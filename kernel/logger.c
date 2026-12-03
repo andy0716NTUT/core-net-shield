@@ -8,6 +8,7 @@
 #include <linux/spinlock.h>
 #include <linux/workqueue.h>
 #include <linux/atomic.h>
+#include <linux/uuid.h>
 
 #include "logger.h"
 #include "event_queue.h"
@@ -19,6 +20,8 @@ static atomic64_t queued = ATOMIC64_INIT(0);
 static atomic64_t dropped = ATOMIC64_INIT(0);
 static atomic64_t written = ATOMIC64_INIT(0);
 static atomic64_t write_errors = ATOMIC64_INIT(0);
+static atomic64_t sequence = ATOMIC64_INIT(0);
+static uuid_t event_namespace;
 
 static void write_pending(struct work_struct *work);
 static DECLARE_WORK(event_work, write_pending);
@@ -105,8 +108,8 @@ void log_port_scan(__be32 src_ip, const __u16 *ports, int port_count)
     for (i = 0; i < port_count && offset < (int)sizeof(list) - 8; i++)
         offset += scnprintf(list + offset, sizeof(list) - offset, "%u%s",
                             ports[i], i < port_count - 1 ? "," : "");
-    snprintf(line, sizeof(line), "%s [ALERT] PORT SCAN src=%pI4 port_count=%d ports=%s\n",
-             ts, &src_ip, port_count, list);
+    snprintf(line, sizeof(line), "%s [ALERT] PORT SCAN src=%pI4 port_count=%d ports=%s event_id=%pUb:%lld\n",
+             ts, &src_ip, port_count, list, &event_namespace, atomic64_inc_return(&sequence));
     log_alert(line);
 }
 
@@ -114,7 +117,8 @@ void log_ddos(__be32 src_ip)
 {
     char ts[32], line[NG_EVENT_LINE];
     timestamp(ts, sizeof(ts));
-    snprintf(line, sizeof(line), "%s [ALERT] HIGH TRAFFIC src=%pI4\n", ts, &src_ip);
+    snprintf(line, sizeof(line), "%s [ALERT] HIGH TRAFFIC src=%pI4 event_id=%pUb:%lld\n",
+             ts, &src_ip, &event_namespace, atomic64_inc_return(&sequence));
     log_alert(line);
 }
 
@@ -138,6 +142,10 @@ int logger_init(void)
         return PTR_ERR(fp);
     filp_close(fp, NULL);
     memset(&events, 0, sizeof(events));
+    /* A fresh namespace per module load plus a monotonic sequence gives the
+     * userspace ledger a stable event ID across retries and log rotation. */
+    generate_random_uuid(event_namespace.b);
+    atomic64_set(&sequence, 0);
     event_wq = alloc_ordered_workqueue("netguard_events", WQ_MEM_RECLAIM);
     return event_wq ? 0 : -ENOMEM;
 }

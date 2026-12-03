@@ -1,0 +1,394 @@
+import contextlib
+from dataclasses import asdict
+import io
+import json
+from pathlib import Path
+import subprocess
+import sqlite3
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from netguard.policy import Engine, Policy, PolicyError, event, strict_json
+from tools.engineering_lock import acquire
+from tools.netguard_policy import main
+
+
+class FakeFirewall:
+    def __init__(self):
+        self.rules = set()
+        self.fail_add = self.fail_delete = self.fail_query = False
+        self.changes = []
+
+    def set_block(self, address, desired):
+        if (desired and self.fail_add) or (not desired and self.fail_delete):
+            raise OSError("injected firewall failure")
+        if (address in self.rules) != desired:
+            self.changes.append((address, desired))
+        (self.rules.add if desired else self.rules.discard)(address)
+
+    def contains(self, address):
+        if self.fail_query:
+            raise OSError("injected query failure")
+        return address in self.rules
+
+    def owned_sources(self):
+        if self.fail_query:
+            raise OSError("injected query failure")
+        return set(self.rules)
+
+
+class PolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.clock = [100]
+        self.policy = Policy.parse({"mode": "enforce", "protected_sources": ["192.0.2.10/32"], "block_seconds": 30})
+        self.backend = FakeFirewall()
+        self.engine = Engine(self.root / "state.sqlite3", self.policy, self.backend, now=lambda: self.clock[0])
+        self.alerts = self.root / "alerts.jsonl"
+
+    def tearDown(self):
+        self.engine.close()
+        self.tmp.cleanup()
+
+    def sample(self, key="event1", address="198.51.100.1", reason="port_activity"):
+        return event(key, address, reason)
+
+    def write(self, *items):
+        self.alerts.write_text("".join(json.dumps(item) + "\n" for item in items), encoding="utf-8")
+
+    def restart(self):
+        self.engine.close()
+        self.engine = Engine(self.root / "state.sqlite3", self.policy, self.backend, now=lambda: self.clock[0])
+
+    def row(self):
+        return self.engine.status()["bans"][0]
+
+    def test_duplicate_and_conflicting_event_id(self):
+        self.assertTrue(self.engine.accept(self.sample()))
+        self.assertFalse(self.engine.accept(self.sample()))
+        with self.assertRaises(PolicyError):
+            self.engine.accept(self.sample(address="198.51.100.2"))
+        self.assertEqual(self.engine.status()["event_count"], 1)
+        self.assertEqual(self.row()["count"], 1)
+
+    def test_durable_cursor_and_retry_after_add_failure(self):
+        self.write(self.sample())
+        self.backend.fail_add = True
+        result = self.engine.ingest(self.alerts)
+        self.assertGreater(result["offset"], 0)
+        self.assertEqual(self.engine.reconcile()["errors"], 1)
+        self.assertEqual(self.row()["status"], "pending_add")
+        self.assertEqual(self.row()["applied"], 0)
+        self.restart()
+        self.backend.fail_add = False
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 0)
+        self.assertEqual(self.engine.reconcile()["errors"], 0)
+        self.assertEqual(self.row()["count"], 1)
+        self.assertEqual(self.row()["status"], "active")
+
+    def test_delete_failure_never_marks_unblocked(self):
+        self.engine.accept(self.sample())
+        self.engine.reconcile()
+        self.engine.unban("198.51.100.1")
+        self.backend.fail_delete = True
+        self.assertEqual(self.engine.reconcile()["errors"], 1)
+        self.assertEqual(self.row()["status"], "pending_delete")
+        self.assertEqual(self.row()["applied"], 1)
+        self.restart()
+        self.backend.fail_delete = False
+        self.assertEqual(self.engine.reconcile()["errors"], 0)
+        self.assertEqual(self.row()["status"], "inactive")
+        self.assertEqual(self.row()["count"], 0)
+        self.assertFalse(self.engine.accept(self.sample()))  # old event cannot reactivate a manual unban
+
+    def test_process_interruption_after_add_before_state_commit(self):
+        class Crash(BaseException):
+            pass
+        self.engine.accept(self.sample())
+        with self.assertRaises(Crash):
+            self.engine.reconcile(after_apply=lambda ip: (_ for _ in ()).throw(Crash()))
+        self.assertIn("198.51.100.1", self.backend.rules)
+        self.assertEqual(self.row()["status"], "pending_add")
+        self.restart()
+        self.engine.reconcile()
+        self.assertEqual(self.row()["status"], "active")
+        self.assertEqual(len(self.backend.changes), 1)
+
+    def test_process_interruption_after_delete_before_state_commit(self):
+        class Crash(BaseException):
+            pass
+        self.engine.accept(self.sample())
+        self.engine.reconcile()
+        self.engine.unban("198.51.100.1")
+        with self.assertRaises(Crash):
+            self.engine.reconcile(after_apply=lambda ip: (_ for _ in ()).throw(Crash()))
+        self.assertNotIn("198.51.100.1", self.backend.rules)
+        self.assertEqual(self.row()["status"], "pending_delete")
+        self.restart()
+        self.engine.reconcile()
+        self.assertEqual(self.row()["status"], "inactive")
+
+    def test_verification_failure_stays_pending(self):
+        self.engine.accept(self.sample())
+        self.backend.fail_query = True
+        self.assertGreater(self.engine.reconcile()["errors"], 0)
+        self.assertEqual(self.row()["status"], "pending_add")
+        self.backend.fail_query = False
+        self.engine.reconcile()
+        self.assertEqual(self.row()["status"], "active")
+
+    def test_missing_rule_after_restart_is_reconciled(self):
+        self.engine.accept(self.sample())
+        self.engine.reconcile()
+        self.backend.rules.clear()
+        self.restart()
+        self.engine.reconcile()
+        self.assertTrue(self.backend.contains("198.51.100.1"))
+
+    def test_protected_sources_and_non_enforcing_reasons(self):
+        self.engine.accept(self.sample(address="192.0.2.10"))
+        self.assertEqual(self.engine.status()["bans"], [])
+        self.engine.accept(self.sample("rate1", reason="high_packet_count"))
+        self.engine.reconcile()
+        self.assertEqual(self.backend.changes, [])
+        self.assertEqual(self.row()["count"], 0)
+        self.assertEqual(self.row()["desired"], 0)
+
+    def test_expiry_boundary(self):
+        self.engine.accept(self.sample())
+        self.engine.reconcile()
+        self.clock[0] = 129
+        self.engine.expire()
+        self.assertEqual(self.row()["desired"], 1)
+        self.clock[0] = 130
+        self.engine.expire()
+        self.assertEqual(self.row()["status"], "pending_delete")
+        self.engine.reconcile()
+        self.assertEqual(self.row()["status"], "inactive")
+
+    def test_partial_line_and_repeat_ingestion(self):
+        self.alerts.write_bytes(json.dumps(self.sample()).encode())
+        self.assertEqual(self.engine.ingest(self.alerts)["offset"], 0)
+        with self.alerts.open("ab") as handle:
+            handle.write(b"\n")
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 1)
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 0)
+
+    def test_rotation_deduplicates_structured_events_and_records_gap(self):
+        self.write(self.sample())
+        self.engine.ingest(self.alerts)
+        self.alerts.rename(self.root / "rotated.jsonl")
+        self.write(self.sample())
+        outcome = self.engine.ingest(self.alerts)
+        self.assertTrue(outcome["rotation_gap_possible"])
+        self.assertEqual(outcome["accepted"], 0)
+        self.assertEqual(self.row()["count"], 1)
+
+    def test_copytruncate_detected_by_anchor(self):
+        self.write(self.sample())
+        self.engine.ingest(self.alerts)
+        self.write(self.sample("other1"))
+        result = self.engine.ingest(self.alerts)
+        self.assertTrue(result["rotation_gap_possible"])
+        self.assertEqual(self.engine.status()["event_count"], 2)
+
+    def test_batch_rollback_keeps_cursor_and_events_together(self):
+        self.write(self.sample(), self.sample("event2", "198.51.100.2"))
+        original = self.engine._accept
+        calls = []
+        def fail_second(item):
+            calls.append(item)
+            if len(calls) == 2:
+                raise RuntimeError("injected database-phase interruption")
+            return original(item)
+        with patch.object(self.engine, "_accept", side_effect=fail_second):
+            with self.assertRaises(RuntimeError):
+                self.engine.ingest(self.alerts)
+        self.assertEqual(self.engine.status()["event_count"], 0)
+        self.assertEqual(self.engine.status()["cursors"], [])
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 2)
+
+    def test_invalid_event_is_audited_without_shell_execution(self):
+        self.alerts.write_bytes(b'{"source_ip":"$(id)"}\nnot an alert\n')
+        result = self.engine.ingest(self.alerts)
+        self.assertEqual(result["rejected"], 2)
+        self.assertEqual(self.engine.status()["event_count"], 0)
+        self.assertEqual(self.engine.status()["audit_count"], 2)
+
+    def test_legacy_format_and_offset_replay(self):
+        self.alerts.write_text('[2026-12-03 12:00:00] [ALERT] PORT SCAN src=198.51.100.1 port_count=20 ports=1,2,3\n', encoding="utf-8")
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 1)
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 0)
+
+    def test_kernel_event_id_deduplicates_rotated_and_repeated_lines(self):
+        line = '[2026-12-03 12:00:00] [ALERT] PORT SCAN src=198.51.100.1 port_count=20 ports=1,2,3 event_id=12345678-1234-4234-8234-123456789abc:1\n'
+        self.alerts.write_text(line + line, encoding="utf-8")
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 1)
+        self.alerts.rename(self.root / "old-alert.log")
+        self.alerts.write_text(line, encoding="utf-8")
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 0)
+        self.assertEqual(self.row()["count"], 1)
+
+    def test_high_traffic_kernel_event_id_remains_observe_only(self):
+        self.alerts.write_text('[2026-12-03 12:00:00] [ALERT] HIGH TRAFFIC src=198.51.100.1 event_id=session:2\n', encoding="utf-8")
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 1)
+        self.engine.reconcile()
+        self.assertEqual(self.backend.rules, set())
+        self.assertEqual(self.row()["count"], 0)
+
+    def test_exact_unban_removes_orphan_owned_rule_without_other_rules(self):
+        self.backend.rules.update({"198.51.100.1", "198.51.100.2"})
+        self.engine.unban("198.51.100.1")
+        self.engine.reconcile()
+        self.assertEqual(self.backend.rules, {"198.51.100.2"})
+
+    def test_unterminated_oversize_retains_checkpoint(self):
+        self.alerts.write_bytes(b"x" * 9000)
+        with self.assertRaises(PolicyError):
+            self.engine.ingest(self.alerts)
+        self.assertEqual(self.engine.status()["cursors"], [])
+
+    def test_capacity_failure_retains_dedup_history(self):
+        with patch("netguard.policy.MAX_BANS", 1):
+            self.engine.accept(self.sample())
+            with self.assertRaises(PolicyError):
+                self.engine.accept(self.sample("event2", "198.51.100.2"))
+        self.assertEqual(self.engine.status()["event_count"], 1)
+
+    def test_orphan_owned_rule_is_reported_and_project_rollback_clears_it(self):
+        self.backend.rules.add("198.51.100.99")
+        self.assertEqual(self.engine.reconcile()["orphaned_owned_rules"], ["198.51.100.99"])
+        self.engine.rollback()
+        self.engine.reconcile()
+        self.assertEqual(self.backend.rules, set())
+        self.assertEqual(self.row()["status"], "inactive")
+
+    def test_mode_or_policy_change_requires_migration(self):
+        with self.assertRaises(PolicyError):
+            Engine(self.root / "state.sqlite3", Policy())
+        with self.assertRaises(PolicyError):
+            Engine(self.root / "other.sqlite3", self.policy)  # no backend cannot silently enforce
+
+    def test_default_permanent_ban_is_disabled(self):
+        for i in range(7):
+            self.engine.accept(self.sample("e" + str(i)))
+        self.assertEqual(self.row()["permanent"], 0)
+
+    def test_real_process_death_after_external_effect_is_recovered(self):
+        self.engine.close()
+        effects = self.root / "simulated-firewall.json"
+        program = '''
+import json, os, sys
+from pathlib import Path
+from netguard.policy import Engine, Policy, event
+class Backend:
+    def set_block(self, address, desired):
+        Path(sys.argv[3]).write_text(json.dumps([address] if desired else []))
+        os._exit(91)
+    def contains(self, address): return False
+    def owned_sources(self): return set()
+engine = Engine(Path(sys.argv[1]), Policy.parse(json.loads(sys.argv[2])), Backend())
+engine.accept(event("hard-crash-event", "198.51.100.1", "port_activity"))
+engine.reconcile()
+'''
+        child = subprocess.run([sys.executable, "-c", program, str(self.root / "state.sqlite3"),
+            json.dumps(asdict(self.policy)), str(effects)], cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertEqual(child.returncode, 91, child.stderr)
+        self.backend.rules = set(json.loads(effects.read_text()))
+        self.restart()
+        self.assertEqual(self.row()["status"], "pending_add")
+        self.engine.reconcile()
+        self.assertEqual(self.row()["status"], "active")
+        self.assertEqual(self.row()["count"], 1)
+        self.assertEqual(self.backend.changes, [])
+        self.assertFalse(self.engine.accept(self.sample("hard-crash-event")))
+
+    def test_corrupt_state_is_not_replaced_or_left_open(self):
+        path = self.root / "corrupt.sqlite3"
+        path.write_bytes(b"not a SQLite database")
+        with self.assertRaises(sqlite3.DatabaseError):
+            Engine(path, Policy())
+        self.assertEqual(path.read_bytes(), b"not a SQLite database")
+        path.unlink()  # Windows also proves the failed connection was closed.
+
+    def test_explicit_permanent_threshold_only_counts_eligible_events(self):
+        policy = Policy.parse({"mode": "enforce", "protected_sources": ["192.0.2.10/32"], "permanent_after": 2})
+        other = Engine(self.root / "permanent.sqlite3", policy, self.backend, now=lambda: self.clock[0])
+        try:
+            other.accept(self.sample())
+            other.accept(self.sample("rate1", reason="high_packet_count"))
+            self.assertEqual(other.status()["bans"][0]["permanent"], 0)
+            other.accept(self.sample("event2"))
+            self.clock[0] = 999999
+            other.expire()
+            self.assertEqual(other.status()["bans"][0]["permanent"], 1)
+            self.assertEqual(other.status()["bans"][0]["desired"], 1)
+        finally:
+            other.close()
+
+
+class ConfigurationAndCLITests(unittest.TestCase):
+    def test_documented_fixture_ingestion_is_detect_only_and_deduplicated(self):
+        with tempfile.TemporaryDirectory() as temp:
+            args = ["--config", str(ROOT / "config/policy.example.json"), "--state-dir", temp]
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(main(args + ["ingest", "--alerts", str(ROOT / "tests/fixtures/policy-events.jsonl")]), 0)
+                self.assertEqual(main(args + ["status"]), 0)
+            ingested, state = [json.loads(line) for line in output.getvalue().splitlines()]
+            self.assertEqual(ingested["ingestion"]["accepted"], 3)
+            self.assertEqual(ingested["reconciliation"]["verified_sources"], 0)
+            self.assertEqual(state["event_count"], 3)
+            self.assertEqual(len(state["bans"]), 2)
+            self.assertTrue(all(row["desired"] == row["applied"] == 0 for row in state["bans"]))
+
+    def test_invalid_policy_types_and_sources(self):
+        for value in ({"mode":"bad"}, {"block_seconds":True}, {"mode":"enforce"},
+                      {"ssh_ports":[2222]}, {"enforce_reasons":[[]]}, {"extra":"bad"},
+                      {"protected_sources":["1.2.3.4;id"]}, {"protected_sources":[3232235777]}, {"permanent_after":0}):
+            with self.subTest(value=value), self.assertRaises(PolicyError):
+                Policy.parse(value)
+        for address in ("127.0.0.1", "0.0.0.0", "224.0.0.1", "::1", "1.2.3.4;id", 3232235777, True):
+            with self.assertRaises(PolicyError):
+                event("e", address, "port_activity")
+        with self.assertRaises(PolicyError):
+            strict_json('{"mode":"detect_only","mode":"enforce"}')
+
+    def test_detect_only_cli_and_readonly_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            directory = base / "state"
+            common = ["--config", str(config), "--state-dir", str(directory)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(common + ["status"]), 0)
+            self.assertFalse(directory.exists())
+            alerts = base / "alerts.jsonl"
+            alerts.write_text(json.dumps(event("e", "198.51.100.1", "port_activity")) + "\n")
+            with patch("tools.netguard_policy.Iptables", side_effect=AssertionError("no live backend")), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(common + ["ingest", "--alerts", str(alerts)]), 0)
+                self.assertEqual(main(common + ["status"]), 0)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(common + ["--apply", "reconcile"]), 2)
+
+    def test_real_process_policy_lock_skips_without_creating_db(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            with acquire(base / "policy.lock"):
+                result = subprocess.run([sys.executable, str(ROOT / "tools/netguard_policy.py"),
+                    "--config", str(config), "--state-dir", str(base), "reconcile"], capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 3, result.stderr)
+                self.assertIn("SKIPPED_ACTIVE_POLICY_PROCESS", result.stdout)
+                self.assertFalse((base / "policy.sqlite3").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

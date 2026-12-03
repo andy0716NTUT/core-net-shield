@@ -85,3 +85,11 @@ build release directories 保留研究證據。VM 仍 running，未讀到即時�
 已移到各表鎖內取樣，重新建置 run `20261203T141337Z-bd851514de1e` PASS；
 它取代前一個 final 標籤，舊 run 完整保留。此修正沒有改動已通過 sanitizer
 的共用 window helper，不無理由重跑相同離線案例。Kernel runtime 併發仍 DEFERRED。
+
+### Git 同步 checkpoint（2026-12-03T22:16:13.416114+08:00）
+
+工程提交 `d9964315dad7c22be543af205d6e3dc944a8646f` 已成功 push 至 `origin/codex/netguard-engineering-v2`；
+工作區 kernel bytes 與最終 Azure build source hashes 相符。
+main 未修改、未 force push、未自動 merge；完整 raw／Host Key／管理資料未提交。
+本 checkpoint 的文件提交可由 git HEAD 追溯，不在檔案內自我引用尚未產生的 SHA。
+保存完成後釋放本輪 OS lock；下一輪仍先以 OS 實際鎖狀態取得，不靠 stale PID 或進度字串。

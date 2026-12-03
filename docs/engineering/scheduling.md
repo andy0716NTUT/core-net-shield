@@ -19,6 +19,9 @@ python -u tools/engineering_lock.py hold --owner scheduled-development
 保留此長駐工具 session id。只有 `ACQUIRED` 才繼續；
 `SKIPPED_ACTIVE_DEVELOPMENT` 表示本次結束，不排隊、不修改進度檔。
 完成 checkpoint、必要測試及 Git 同步後，對該工具 session 送 Ctrl+C。
+工具啟動時使用 `exec_command` 的 `tty=true`，確保 Ctrl+C 會成為 signal。
+若先前 non-PTY holder 的 stdin 已關閉，核對其輸出的 PID 與精確 command／owner
+後只終止該持鎖程序，讓 OS 釋放鎖；不刪鎖檔，不終止其他 Python 程序。
 工具若已死亡，必須重新取得鎖才能繼續修改。
 
 Windows 採 msvcrt byte-range lock，Linux 採 flock，非阻塞取得；鎖由

@@ -16,6 +16,9 @@ Keep that tool session alive. Proceed only after ACQUIRED. On
 SKIPPED_ACTIVE_DEVELOPMENT, stop without queueing or changing project files.
 Never unlink/replace an active lock. If the holder dies, reacquire before work.
 Save all checkpoints and finish Git synchronization before Ctrl+C releases it.
+When using exec_command, start the holder with tty=true so Ctrl+C is a signal.
+If a non-PTY holder cannot receive it, terminate only the printed PID after
+verifying its exact engineering_lock.py command and owner; never delete the file.
 Do not start a second autonomous process from WSL or a different checkout.
 
 Use Windows OpenSSH with `netguard-server` / `netguard-client` aliases and

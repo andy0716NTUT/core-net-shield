@@ -3,10 +3,10 @@
   "status": "ACTIVE",
   "phase": "N1 environment/build complete; N2 pilot partial; N3/N6 offline fixes partial",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-03T22:14:19.767848+08:00",
+  "updated_at": "2026-12-03T22:16:13.416114+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "c69e78f",
+  "last_completed_commit": "d9964315dad7c22be543af205d6e3dc944a8646f",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -95,5 +95,11 @@
     "N6": "PARTIAL: confirmed fixes and audit; rule reliability OPEN",
     "N7": "PENDING: CLI/dashboard/deployment lifecycle",
     "N8": "PENDING: final engineering report"
+  },
+  "git_sync": {
+    "status": "PASS",
+    "engineering_commit": "d9964315dad7c22be543af205d6e3dc944a8646f",
+    "remote_branch": "origin/codex/netguard-engineering-v2",
+    "checkpoint_note": "This records the verified engineering commit. Resolve git HEAD for later documentation-only checkpoints."
   }
 }

@@ -193,3 +193,10 @@ Windows sandbox 中 Get-Process 未能列出 holder PID；改以仍存活的工�
 【已知問題及限制】event ledger 本身到達 SQLite page quota 仍會明確失敗；rotation old-inode tail drain、legacy/config migration、真實 iptables isolated acceptance、live management rollback 與 TS1 trusted loading 仍未完成。
 
 【下一步】保持 audit bound，針對 event-ledger quota、rotation 和 reviewed migration 做獨立 fault injection；沒有隔離授權不操作 live firewall。
+
+### Audit quota Git checkpoint（2026-12-04T02:40:30.462355+08:00）
+
+工程 commit `c23613bf91e28d8f506e03913dccae624da4c3e0` 已成功 push 並讀回
+`origin/codex/netguard-engineering-v2` 一致。公開 artifact heuristic scan、JSON
+parse、staged diff check 均 PASS；raw/private evidence、host inventory 與 key material
+未加入 Git。未修改 main、未 force push 或 merge。

@@ -61,3 +61,6 @@
 官方五小時 Automation 維持 ACTIVE，已 view／讀回核對，仍只用官方排程、
 不使用 Bridge。每次先取得 OS 鎖，完成 checkpoint、測試、秘密檢查與 Git
 同步後再釋放；電腦／桌面應用需運作，不保證額度恢復或未來觸發必然成功。
+
+本輪工程提交 `4e8443710c32383d4445817b917e7bcf53fcba81` 已 push 並讀回遠端 SHA 一致。
+後續僅 checkpoint 文件提交；最新 HEAD 由 git log 取得。

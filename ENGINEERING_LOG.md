@@ -158,3 +158,12 @@ DB snapshot 不代表即時 firewall，own rule absent 不代表外部規則已�
 【下一步】先處理可獨立進行的真實隔離 backend 規格、rotation/quota/migration
 故障復原與 readonly 管理介面；不要等 TS1 才繼續，也不重複已有有效證據。
 五小時 Automation 已讀回且維持原 id/interval/ACTIVE，沒有 Bridge 或重複排程。
+
+### TS1／policy Git checkpoint（2026-12-03T23:25:13.907991+08:00）
+
+工程 commit `4e8443710c32383d4445817b917e7bcf53fcba81` 已同步並讀回 origin 專用分支 SHA 相同。
+final code hashes 與有效 policy tests／Azure build 相符；public artifact scan 及
+diff check 通過，無兩台管理位址或 SSH 私鑰檔名，沒有 signing private key。
+Windows sandbox 中 Get-Process 未能列出 holder PID；改以仍存活的工具 session
+及真實 lock contender 回報 SKIPPED 確認互斥仍有效，不以 PID 列舉結果刪鎖或搶鎖。
+完成本 checkpoint 同步後釋放 holder。未修改 main、未 force push 或 merge。

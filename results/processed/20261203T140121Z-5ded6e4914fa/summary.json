@@ -1,0 +1,50 @@
+{
+  "run_id": "20261203T140121Z-5ded6e4914fa",
+  "status": "PASS",
+  "scope": "read_only_inventory",
+  "host_alias": "netguard-server",
+  "started_at": "2026-12-03T14:01:21.030151+00:00",
+  "finished_at": "2026-12-03T14:01:22.240692+00:00",
+  "raw_sha256": "2ba1450fbd0fe4563c1bcc3ee6dcdd02c607a1438e02897cd51eebdca50113a4",
+  "kernel": "7.0.0-1020-azure",
+  "architecture": "x86_64",
+  "logical_cpu_count": 2,
+  "disk_total_bytes": 30084825088,
+  "disk_available_bytes": 27567562752,
+  "kernel_build_path_exists": true,
+  "module_present": false,
+  "module_signature_enforcement": "Y\n",
+  "lockdown": "none [integrity] confidentiality\n",
+  "memory_total_kib": 856048,
+  "os_release": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+  "gcc": {
+    "status": "PASS",
+    "version_or_state": [
+      "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ]
+  },
+  "make": {
+    "status": "PASS",
+    "version_or_state": [
+      "GNU Make 4.3"
+    ]
+  },
+  "iptables": {
+    "status": "PASS",
+    "version_or_state": [
+      "iptables v1.8.10 (nf_tables)"
+    ]
+  },
+  "nft": {
+    "status": "PASS",
+    "version_or_state": [
+      "nftables v1.0.9 (Old Doc Yak #3)"
+    ]
+  },
+  "secure_boot": {
+    "status": "PASS",
+    "version_or_state": [
+      "SecureBoot enabled"
+    ]
+  }
+}

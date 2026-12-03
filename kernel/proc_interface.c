@@ -24,6 +24,7 @@
 
 #include "proc_interface.h"
 #include "detector.h"
+#include "logger.h"
 
 /* ------------------------------------------------------------------ */
 /* 封鎖 IP 清單                                                          */
@@ -89,6 +90,7 @@ static int net_guard_proc_show(struct seq_file *m, void *v)
 {
     int           i;
     unsigned long flags;
+    struct logger_stats events;
 
     /* 功能31: 顯示系統狀態 */
     seq_puts(m, "========================================\n");
@@ -98,8 +100,14 @@ static int net_guard_proc_show(struct seq_file *m, void *v)
 
     /* 功能32: 顯示偵測次數 */
     seq_printf(m, "Detection Statistics:\n");
-    seq_printf(m, "  Port Scan : %d\n", atomic_read(&g_portscan_count));
-    seq_printf(m, "  DDoS      : %d\n\n", atomic_read(&g_ddos_count));
+    seq_printf(m, "  Port Scan : %lld\n", atomic64_read(&g_portscan_count));
+    seq_printf(m, "  DDoS      : %lld\n\n", atomic64_read(&g_ddos_count));
+    seq_printf(m, "Source Capacity Misses: %lld\n", atomic64_read(&g_source_capacity_misses));
+    logger_get_stats(&events);
+    seq_printf(m, "Event Queue Depth: %u / 128\n", events.queue_depth);
+    seq_printf(m, "Events Queued: %llu\nEvents Written: %llu\n", events.queued, events.written);
+    seq_printf(m, "Events Dropped (queue full): %llu\nEvent Write Errors: %llu\n\n",
+               events.dropped, events.write_errors);
 
     /* 功能33: 顯示目前封鎖 IP */
     seq_puts(m, "Currently Blocked IPs:\n");

@@ -1,0 +1,61 @@
+{
+  "run_id": "20261203T134423Z-6ac4d68cf0df",
+  "started_at": "2026-12-03T13:44:23.524673+00:00",
+  "git_sha": "c69e78fc65814f4267e09ad16a27211d8cd20145",
+  "working_tree_hashes": {
+    ".gitattributes": "0e34c567cc4b470b91fc9d2e399336d229e9ad73282e186decf0300bfea95a5b",
+    ".gitignore": "a363ce0d33b947aa09fa61e052ab9bbc0082dd683a254de08e5a1157b55f4ceb",
+    "ENGINEERING_LOG.md": "458b2624259eacc3c1b4d86dff7e8f2d999cd85f8290be84d6ebf5d3a4cdd6e8",
+    "NETGUARD_ENGINEERING_PLAN.md": "2430a09a51a0fbbaa93193cb62f9082218bf26e8ba599cc842e0259ef25a3ab4",
+    "PROGRESS.md": "86a34c3a6e10df6c781a8349e1763e5cf8795733d75e6742d6ea3a285859a2d9",
+    "README.md": "f0afaa66d71783c34ffec86f61b3f1be9934a9e795c005d942ed6083472e1f1b",
+    "docs/engineering/baseline-audit.md": "53722b692f62124e0c0d5247dc75bc388dd2a5d9019d16f642b91b133b609e90",
+    "docs/engineering/plan-v1-archive.md": "e35bfc958b5ff9afd5b85e13074c1b7f9b343ec2a6561313809e4511cf876d21",
+    "docs/engineering/scheduling.md": "66de9c0b63c3b9372878ea4f670b65ca28e1c57275718f47b8037737170281c7",
+    "docs/report.docx": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "engineering_state.json": "94b9fa4469247753cbab84a5714e4ec917d4d6a9bf701f58c4d9917dbdf9273c",
+    "kernel/Makefile": "0188bcf4ccf4a25086c1338c001c48467c519f97713d2959b36b0b29921146e6",
+    "kernel/detector.c": "a8f3c01d20ff8e38525fe17bcdbe339f8adb7ca399b137551549cbdba9104654",
+    "kernel/detector.h": "bb270f9b122489711b5ffc6285fbbe5866f0deb61be0bad8e255e99f6a4e4af6",
+    "kernel/logger.c": "2de00fd386480c023e01ad9b47d3a7f799b3120e40a73740602d932313ebea2e",
+    "kernel/logger.h": "bfc441de0e21d24e77f9f3c445caf6a268caa4be5909537daf205b6468abe541",
+    "kernel/main.c": "a465447e84846c895095c9b219a21538759e31b33f3d61963758529058fbacf3",
+    "kernel/packet_decode.h": "2987b72ca7bb850e116f190ac833f98cbf892aa99ef037f239307c7f0353f4e0",
+    "kernel/packet_hook.c": "17f153d7f954c9cd5e47a4c2bf49d3b20bd2ccee2d9e7596a1d2f320a1f4068b",
+    "kernel/packet_hook.h": "09698ff299d772cd5075de1b329ebe885e3eb84f242baa0eac8f9b7b1b367479",
+    "kernel/proc_interface.c": "9f2c9f3fa9d95b70e88299b2aa633370ce498d0e56bd99a03234eb4f4dc994b0",
+    "kernel/proc_interface.h": "636b66e144ddf687aa8d9f5ebaf8b804ebb272fc0837a7b51260527ba531d5a5",
+    "scripts/autoblock.sh": "354fddb4222afa9249c3b898b9f626637075faccac7249263ec735b4a39d4538",
+    "scripts/cleanup.sh": "34383459a985c1367f5073793af17b6ba29ac4655173b64caf22d7467fd7b524",
+    "scripts/netguardctl.sh": "7db468b7a500a08ddd7bec8942a61f02d53cc647217c16d404c3e66d3ef9b727",
+    "scripts/unban.sh": "31b8810063c0f1d78f58a8384baaf188496583be25d5ef7b7d7a697f5897896e",
+    "tests/test_engineering_lock.py": "45be15ddb085e40276d6e91290d27d988585ddcfe5096a9382bfe0633dbb08e5",
+    "tests/test_packet_decode.c": "dd1ba92ae2cbbdf97bf18f4bce09f10c53ebbee847a61c3a14255ca4f72c9858",
+    "tests/test_remote_preflight.py": "211810da16d80c9b3a3fb397894f67adbf652f3a660f36a7c652ef01d7a81cdf",
+    "tools/engineering_lock.py": "947ecbb57a04b258aa0181c4631d3c33a8e7418543a773a35b0387d7ffc4d13d",
+    "tools/linux_inventory.py": "f88ee5abecd9384ddc529b481abce9e5f794e90cda73978de46c0143db0ed87a",
+    "tools/run_offline_checks.py": "80124f08c84584b58cb6bb59d4efced1a550d4fb68f23b346f3e5c869e810517",
+    "tools/test_net_guard_windows.py": "aec5ddbd573a50d5d68af27bc7f348b23ea95b55493fbd1ca5ed6daf2ff333ee"
+  },
+  "platform": "Windows",
+  "kernel": "11",
+  "architecture": "AMD64",
+  "python": "3.14.0",
+  "scope": "offline_only_no_network_or_kernel_execution",
+  "checks": [
+    {
+      "name": "python-regressions",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_ns": 945884200,
+      "raw_sha256": "a24dd6cc2b9c5832589abc5f315444fba797a1b78f4a025a7473157093c108dd"
+    },
+    {
+      "name": "packet-decode-sanitizers",
+      "status": "DEFERRED",
+      "reason": "LINUX_GCC_REQUIRED"
+    }
+  ],
+  "finished_at": "2026-12-03T13:44:24.634679+00:00",
+  "status": "PASS"
+}

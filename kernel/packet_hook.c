@@ -26,6 +26,7 @@
 #include "packet_hook.h"
 #include "detector.h"
 #include "logger.h"
+#include "packet_decode.h"
 
 /* Netfilter hook 操作結構 */
 static struct nf_hook_ops net_guard_nf_ops = {
@@ -40,61 +41,32 @@ static struct nf_hook_ops net_guard_nf_ops = {
 /* ------------------------------------------------------------------ */
 int parse_packet(struct sk_buff *skb, struct pkt_info *info)
 {
-    struct iphdr  *iph;
-    struct tcphdr *tcph;
-    struct udphdr *udph;
+    unsigned char scratch[NG_HEADER_BYTES];
+    const unsigned char *header;
+    struct ng_decoded decoded;
+    unsigned int length, copied;
+    int offset;
 
-    if (!skb)
+    if (!skb || !info)
         return -1;
 
-    iph = ip_hdr(skb);
-    if (!iph)
+    offset = skb_network_offset(skb);
+    if (offset < 0 || (unsigned int)offset > skb->len)
+        return -1;
+    length = skb->len - (unsigned int)offset;
+    copied = min_t(unsigned int, length, sizeof(scratch));
+    /* Header offsets are derived from IPv4 IHL, not skb transport_header,
+     * which need not have been set at PRE_ROUTING. Handles nonlinear skbs. */
+    header = skb_header_pointer(skb, offset, copied, scratch);
+    if (!header || ng_decode_ipv4(header, copied, length, &decoded) < 0)
         return -1;
 
-    /* 功能3: 取得來源 IP */
-    info->src_ip = iph->saddr;
-
-    /* 功能4: 取得目的 IP */
-    info->dst_ip = iph->daddr;
-
-    /* 功能7: 取得 Protocol */
-    info->protocol = iph->protocol;
-
-    /* 封包長度 */
-    info->pkt_len = ntohs(iph->tot_len);
-
-    /* 功能5 & 6: 取得來源 / 目的 Port (僅 TCP / UDP 有 Port) */
-    info->src_port = 0;
-    info->dst_port = 0;
-
-    switch (iph->protocol) {
-    case IPPROTO_TCP:
-        tcph = tcp_hdr(skb);
-        if (tcph) {
-            /* 功能5: 來源 Port */
-            info->src_port = ntohs(tcph->source);
-            /* 功能6: 目的 Port */
-            info->dst_port = ntohs(tcph->dest);
-        }
-        break;
-
-    case IPPROTO_UDP:
-        udph = udp_hdr(skb);
-        if (udph) {
-            info->src_port = ntohs(udph->source);
-            info->dst_port = ntohs(udph->dest);
-        }
-        break;
-
-    case IPPROTO_ICMP:
-        /* ICMP 沒有 Port，保持 0 */
-        break;
-
-    default:
-        /* 不處理其他協議 */
-        return -1;
-    }
-
+    memcpy(&info->src_ip, header + 12, sizeof(info->src_ip));
+    memcpy(&info->dst_ip, header + 16, sizeof(info->dst_ip));
+    info->protocol = decoded.protocol;
+    info->pkt_len = decoded.ip_length;
+    info->src_port = decoded.src_port;
+    info->dst_port = decoded.dst_port;
     return 0;
 }
 

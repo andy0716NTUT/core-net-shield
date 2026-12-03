@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "netguard-autonomous-development",
+  "status": "ACTIVE",
+  "interval_hours": 5,
+  "execution_environment": "local",
+  "model": "gpt-6.2",
+  "reasoning_effort": "high",
+  "project": "core-net-shield",
+  "prompt_sha256": "e18d990b8ee101cd5ed4781eb976c0d6d4a515352b4c4d192e8c0e73f089f8de",
+  "config_sha256": "9d41a60c248a7bc79770f91f6cacbd5deb43be422eaabbae139de3f73e1376cc",
+  "readback_methods": [
+    "official automation_update view",
+    "local automation.toml"
+  ],
+  "timezone_policy": "Asia/Taipei in task prompt; scheduler exposes no separate timezone field",
+  "effective_concurrency": 1,
+  "mechanism": "OS process lock; scheduler concurrency field not available",
+  "future_trigger_observed": false,
+  "verified_at": "2026-12-03T22:06:16.463903+08:00"
+}

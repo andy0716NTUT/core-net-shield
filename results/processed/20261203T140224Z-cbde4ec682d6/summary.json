@@ -1,0 +1,71 @@
+{
+  "run_id": "20261203T140224Z-cbde4ec682d6",
+  "source_alias": "netguard-server",
+  "target_alias": "netguard-client",
+  "git_sha": "c69e78fc65814f4267e09ad16a27211d8cd20145",
+  "tool_sha256": "681ad3761e5d7bbe569f24454337b6bf608f74839e811376a86fc7c7ab20a308",
+  "started_at": "2026-12-03T14:02:24.460673+00:00",
+  "workload": {
+    "connections": 5,
+    "interval_seconds": 2,
+    "port": 22,
+    "socket_timeout_seconds": 3,
+    "max_banner_bytes": 256
+  },
+  "scope": "normal_tcp_ssh_banner_baseline_without_netguard",
+  "clock": "source_host_monotonic_ns; no cross_host_timestamp_subtraction",
+  "data": {
+    "schema_version": 1,
+    "kernel": "7.0.0-1020-azure",
+    "samples": [
+      {
+        "index": 0,
+        "connect_ns": 103125264,
+        "ssh_banner_valid": true,
+        "status": "PASS",
+        "elapsed_ns": 210966182
+      },
+      {
+        "index": 1,
+        "connect_ns": 101576789,
+        "ssh_banner_valid": true,
+        "status": "PASS",
+        "elapsed_ns": 209715228
+      },
+      {
+        "index": 2,
+        "connect_ns": 101260280,
+        "ssh_banner_valid": true,
+        "status": "PASS",
+        "elapsed_ns": 208929245
+      },
+      {
+        "index": 3,
+        "connect_ns": 101684568,
+        "ssh_banner_valid": true,
+        "status": "PASS",
+        "elapsed_ns": 209980139
+      },
+      {
+        "index": 4,
+        "connect_ns": 101656681,
+        "ssh_banner_valid": true,
+        "status": "PASS",
+        "elapsed_ns": 209993615
+      }
+    ],
+    "module_present": false
+  },
+  "status": "PASS",
+  "connect_ms": {
+    "n": 5,
+    "mean": 101.8607164,
+    "median": 101.656681,
+    "sample_stdev": 0.7267871034314666,
+    "min": 101.26028,
+    "max": 103.125264,
+    "tail_percentiles": "not reported: pilot sample too small"
+  },
+  "finished_at": "2026-12-03T14:02:34.558611+00:00",
+  "raw_sha256": "cffb58c3453e6bcc4336b947218746f988d79e4a68e523e1c331d64a39e22968"
+}

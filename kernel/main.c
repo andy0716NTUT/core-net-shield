@@ -24,7 +24,7 @@
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Net Guard Team");
 MODULE_DESCRIPTION("Linux Kernel Network Traffic Monitor & Anomaly Alert System");
-MODULE_VERSION("1.0");
+MODULE_VERSION("2.0.0-dev");
 
 /* ------------------------------------------------------------------ */
 /* 模組載入                                                              */

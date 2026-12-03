@@ -3,6 +3,12 @@
 
 #include <linux/types.h>
 
+struct logger_stats {
+    u64 queued, dropped, written, write_errors;
+    unsigned int queue_depth;
+};
+void logger_get_stats(struct logger_stats *stats);
+
 /* alert.log 路徑（在 userspace 的實際路徑） */
 #define ALERT_LOG_PATH  "/var/log/net_guard/alert.log"
 
@@ -16,7 +22,8 @@ int  logger_init(void);
 /* 清理 Logger */
 void logger_exit(void);
 
-/* 功能15: 建立警報紀錄（底層寫入函式） */
+/* Enqueue only; filesystem I/O occurs later in the ordered worker.
+ * Returns -ENOSPC on a full queue; queued does not mean durably written. */
 int  log_alert(const char *msg);
 
 /* 功能16: 寫入 Port Scan 事件 */

@@ -1,0 +1,47 @@
+{
+  "run_id": "20261203T140903Z-0006c09d8583",
+  "source": "working-tree",
+  "baseline_sha": "d83a4c40c473fae69cd194656924f22a20237440",
+  "git_sha": "c69e78fc65814f4267e09ad16a27211d8cd20145",
+  "tool_sha256": "0d196887e94c8d82ab29f543d409e09e48052b2a77fc35c75e6ca9e04c4c8e30",
+  "working_tree_hashes": {
+    "kernel/detection_window.h": "5a6bc563d9be453f837f5d8cbd59876cef91f74e8912a9ecef947f6a7ce7ff40",
+    "kernel/detector.c": "2cd6c4aed63363ff1bb6fd4ca0889bf8e65c64c7918185cea893dc3fc2cacb8f",
+    "kernel/detector.h": "f9b4031f5430b4426561332e90510bba16990b27d042a3c8d81d04b2ae59b5c6",
+    "kernel/event_queue.h": "9605dbf99f16e0822c0aca83c93a78812626a5a38f0d5770bd96874a4e67ff32",
+    "kernel/logger.c": "3a680e75b399da4cb4cd318a108d07b7bb1c596b491aa72d1981129e8be2baac",
+    "kernel/logger.h": "531074578fc625042e3eac22b3aba925656ae2eda4dce61b101796abc73537df",
+    "kernel/main.c": "77dd281d56f2854825ddef7a7af629d77326b9a3114851b73be034f3d06a288e",
+    "kernel/Makefile": "0188bcf4ccf4a25086c1338c001c48467c519f97713d2959b36b0b29921146e6",
+    "kernel/packet_decode.h": "2987b72ca7bb850e116f190ac833f98cbf892aa99ef037f239307c7f0353f4e0",
+    "kernel/packet_hook.c": "17f153d7f954c9cd5e47a4c2bf49d3b20bd2ccee2d9e7596a1d2f320a1f4068b",
+    "kernel/packet_hook.h": "09698ff299d772cd5075de1b329ebe885e3eb84f242baa0eac8f9b7b1b367479",
+    "kernel/proc_interface.c": "cebf25fb18ac8b60ec8efb738a2125290bdfc687d1cf514b29938e8d3ec16f68",
+    "kernel/proc_interface.h": "636b66e144ddf687aa8d9f5ebaf8b804ebb272fc0837a7b51260527ba531d5a5"
+  },
+  "source_archive_sha256": "0cb34fe2c8cf7fe57e9c8ef33ae3dcdfaa1727025e8dbaef23a19152d06def41",
+  "started_at": "2026-12-03T14:09:03.760804+00:00",
+  "scope": "single_job_kernel_build_only_no_module_load_no_rule_changes",
+  "steps": [
+    {
+      "name": "prepare",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "upload",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "kernel-build",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "a8d42033294ea81c2acdd7145aacd52fee414607e1c98a4226434800415cd349"
+    }
+  ],
+  "status": "PASS",
+  "finished_at": "2026-12-03T14:09:10.861179+00:00"
+}

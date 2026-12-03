@@ -1,0 +1,99 @@
+{
+  "schema_version": 2,
+  "status": "ACTIVE",
+  "phase": "N1 environment/build complete; N2 pilot partial; N3/N6 offline fixes partial",
+  "timezone": "Asia/Taipei",
+  "updated_at": "2026-12-03T22:14:19.767848+08:00",
+  "branch": "codex/netguard-engineering-v2",
+  "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
+  "last_completed_commit": "c69e78f",
+  "automation": {
+    "id": "netguard-autonomous-development",
+    "status": "ACTIVE",
+    "read_back": true,
+    "interval_hours": 5,
+    "effective_concurrency": 1
+  },
+  "lock": {
+    "path": ".netguard-local/engineering.lock",
+    "contention_test": "PASS",
+    "process_death_release_test": "PASS",
+    "release_policy": "Release holder after checkpoint and Git synchronization; live OS lock is authoritative, never persisted status."
+  },
+  "blockers": [
+    {
+      "id": "matching_kernel_headers",
+      "status": "DEFERRED",
+      "reason": "Existing WSL has GCC and Make but no build headers for running WSL kernel."
+    },
+    {
+      "id": "abnormal_network_tests",
+      "status": "DEFERRED",
+      "reason": "No verified isolated no-egress topology. Never run flood/DoS on Azure."
+    },
+    {
+      "id": "azure_module_signature",
+      "status": "BLOCKED",
+      "reason": "Both VMs enforce trusted module signatures (sig_enforce=Y; integrity lockdown); no trusted signing certificate is available. Do not disable Secure Boot or change trust policy."
+    }
+  ],
+  "next": [
+    "Priority: offline mock fault injection for rule-add/delete failures, duplicate events, offset/checkpoint and crash recovery",
+    "Implement shared state serialization/transactional rule lifecycle with explicit ownership and management-source protection before enabling cron",
+    "Verify bounded queue worker and module lifetime only in a trusted compatible safe runtime; do not bypass signing policy",
+    "Then profiling and controlled readonly management interface; do not redo completed runs without new evidence"
+  ],
+  "engineering_baseline_complete": false,
+  "remote_identity": {
+    "status": "PASS",
+    "method": "Authenticated Azure Portal Run Command returned each ED25519 public host key; pinned in existing known_hosts; strict OpenSSH succeeded",
+    "evidence": "Local .netguard-local/host-identity-vm01.json and host-identity-vm02.json"
+  },
+  "remote_initialization": {
+    "status": "PASS",
+    "server": "installed missing GCC13/Make; matching headers already present; apply rerun PASS without apt",
+    "client": "existing Python3 sufficient; user workspace created",
+    "kernel": "7.0.0-1020-azure",
+    "matching_headers": "PRESENT on both",
+    "secure_boot": "enabled on both",
+    "signature_enforcement": "Y",
+    "module_loading": "BLOCKED: no confirmed trusted signing path; no module loaded"
+  },
+  "completed": [
+    "Preserved d83a4c4 source and c69e78f N0 branch",
+    "Official five-hour automation created and read back",
+    "OS-held lock contention and death-release verified",
+    "Both Azure public host keys verified via authenticated Portal and pinned; strict SSH PASS",
+    "Minimal VM initialization and server idempotent rerun PASS",
+    "Baseline and final V2-dev module compiled against Azure 7.0.0-1020 headers",
+    "IPv4 decoder bounds and fragment handling fixed",
+    "Fixed-window rate/port logic and alert suppression; source idle reuse and misses",
+    "Bounded async event FIFO; ingress has no filesystem I/O; source snapshot under lock",
+    "Legacy credential-bearing destructive remote harness replaced by read-only inventory",
+    "Both directions normal TCP SSH pilot: 5/5 each, NetGuard absent"
+  ],
+  "evidence": {
+    "automation": "results/processed/automation-readback-20261203/summary.json",
+    "baseline_build": "results/processed/20261203T135424Z-d7658a756960/summary.json",
+    "final_build": "results/processed/20261203T141337Z-bd851514de1e/summary.json",
+    "windows_regressions": "results/processed/20261203T140911Z-697613411e58/summary.json",
+    "linux_regressions": "results/processed/20261203T140922Z-58b4cc7eecbf/summary.json",
+    "environment_server": "results/processed/20261203T140121Z-5ded6e4914fa/summary.json",
+    "environment_client": "results/processed/20261203T140122Z-b88d20dbdbd0/summary.json",
+    "normal_pilots": [
+      "results/processed/20261203T140018Z-16b9d787b2cf/summary.json",
+      "results/processed/20261203T140224Z-cbde4ec682d6/summary.json"
+    ]
+  },
+  "milestones": {
+    "N0": "PASS historical",
+    "N1": "PARTIAL: initialization and build PASS; loading BLOCKED by trusted-signing requirement",
+    "N2": "PARTIAL: normal-off pilot only; on/off benchmark BLOCKED",
+    "N3": "PARTIAL: parser/windows/async queue source and offline tests; runtime DEFERRED",
+    "N4": "PENDING: policy protections and reliable rules",
+    "N5": "PENDING: no throughput/performance claims",
+    "N6": "PARTIAL: confirmed fixes and audit; rule reliability OPEN",
+    "N7": "PENDING: CLI/dashboard/deployment lifecycle",
+    "N8": "PENDING: final engineering report"
+  }
+}

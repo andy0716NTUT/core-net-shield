@@ -21,3 +21,8 @@ logs/*.log
 *~
 Thumbs.db
 desktop.ini
+
+# Local management evidence, process lock and credentials are never published
+.netguard-local/
+__pycache__/
+*.py[cod]

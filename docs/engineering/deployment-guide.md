@@ -1,0 +1,54 @@
+# 已驗證的初始化與建置流程
+
+目前僅驗收「測試機初始化＋模組編譯」。規則服務安裝、start/stop/uninstall、
+模組載入與正式使用手冊尚未驗收，不提供當作已支援的操作指令。
+
+1. 本機 Windows OpenSSH config 依使用者提供的兩台專用 VM 建立
+   `netguard-server`／`netguard-client`。保留其他 Host 設定，私鑰僅由 OpenSSH 使用。
+2. 從已驗證的 Azure 管理通道取得主機公用金鑰並核對 VM 名稱，再 pin 到
+   existing known_hosts。未知／改變金鑰停止，不使用 StrictHostKeyChecking=no
+   或 accept-new；沒有可信通道則 BLOCKED。
+3. 在 Windows 專案根目錄執行唯讀預檢：
+
+   ```powershell
+   python tools/test_net_guard_windows.py --host netguard-server
+   python tools/test_net_guard_windows.py --host netguard-client
+   python tools/initialize_remote.py --host netguard-server
+   python tools/initialize_remote.py --host netguard-client
+   ```
+
+4. 明確依已授權角色執行最小初始化：
+
+   ```powershell
+   python tools/initialize_remote.py --host netguard-server --apply
+   python tools/initialize_remote.py --host netguard-client --apply
+   ```
+
+   Server 只安裝缺少的 python3/gcc/make/git/iptables，以及精確
+   `linux-headers-<uname -r>`（已存在則不安裝）；Client 只需 python3。
+   不假設 generic headers 可替代 Azure headers。沒有必要的 sudo 權限或
+   exact package 時停止，不改 sudoers。apt update/install 分別有 180/240
+   秒上限及 10 秒強制停止寬限；不做 apt upgrade，不改 Kernel／Secure Boot。
+   同時建立 `~/netguard-work/releases`、`~/netguard-work/results`，umask 077。
+   VM01 已實際重跑 apply 並驗證無需再次安裝套件。
+5. 只在 Server 編譯，以 unique run directory 保存完整 source/build evidence：
+
+   ```powershell
+   python tools/remote_build.py --source baseline
+   python tools/remote_build.py --source working-tree
+   ```
+
+   使用一般 SSH 帳號，SCP 上傳 tar、核對 SHA256、`-j1 W=1` 與 120 秒上限。
+   最新工具明確使用兩台實際 Kernel 相符的 x86_64 GCC13；其他編譯器／架構
+   尚未驗證。至少要求 256 MiB MemAvailable。無載入、重開機、cron 或服務。
+
+本輪 VM 有 SecureBoot enabled、integrity lockdown、sig_enforce=Y。
+沒有可信模組簽章途徑，載入步驟 BLOCKED；不自建信任、停用保護或改 Kernel。
+保留新建 release directories 作為研究證據；沒有常駐遠端測試程序。
+
+初始化回退：本輪未改 firewall、cron、service 或既有 repo，因此無需規則回退。
+本次新增工具依賴是標準 Ubuntu packages，不自動 apt purge，避免影響共享依賴。
+原始程式 `d83a4c4` 與獨立 build directory 保留，變更版本不覆寫舊證據。
+
+任何未來部署前，先完成規則所有權、管理連線保護與交易式恢復；不要執行舊
+README 的 root cron／清空狀態流程。禁止全機 iptables flush。

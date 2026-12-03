@@ -1,0 +1,45 @@
+{
+  "run_id": "20261203T135910Z-839fd30a8cc4",
+  "source": "working-tree",
+  "baseline_sha": "d83a4c40c473fae69cd194656924f22a20237440",
+  "working_tree_hashes": {
+    "kernel/detection_window.h": "5a6bc563d9be453f837f5d8cbd59876cef91f74e8912a9ecef947f6a7ce7ff40",
+    "kernel/detector.c": "809c1d74ce7676f7df48a9cbfe02896992a62689ef2740bcb9ed3d7f07dc9c04",
+    "kernel/detector.h": "1580fb1e608c97df089c9d90defcd3b189798acd848cd88851432a61c041c6dd",
+    "kernel/event_queue.h": "9605dbf99f16e0822c0aca83c93a78812626a5a38f0d5770bd96874a4e67ff32",
+    "kernel/logger.c": "3a680e75b399da4cb4cd318a108d07b7bb1c596b491aa72d1981129e8be2baac",
+    "kernel/logger.h": "5b6a17db7bcb72d9eef9c30b0b61364cb502c510d122175897f3092ad5fdc05a",
+    "kernel/main.c": "a465447e84846c895095c9b219a21538759e31b33f3d61963758529058fbacf3",
+    "kernel/Makefile": "0188bcf4ccf4a25086c1338c001c48467c519f97713d2959b36b0b29921146e6",
+    "kernel/packet_decode.h": "2987b72ca7bb850e116f190ac833f98cbf892aa99ef037f239307c7f0353f4e0",
+    "kernel/packet_hook.c": "17f153d7f954c9cd5e47a4c2bf49d3b20bd2ccee2d9e7596a1d2f320a1f4068b",
+    "kernel/packet_hook.h": "09698ff299d772cd5075de1b329ebe885e3eb84f242baa0eac8f9b7b1b367479",
+    "kernel/proc_interface.c": "4cfcf1de9383e1e4712106f6dbe62bf97180848b37e4afa7d5115696c6f9883a",
+    "kernel/proc_interface.h": "636b66e144ddf687aa8d9f5ebaf8b804ebb272fc0837a7b51260527ba531d5a5"
+  },
+  "source_archive_sha256": "dcf1120128109e1508806f59766e82ffc11a9509163c2361348ae482045aaada",
+  "started_at": "2026-12-03T13:59:10.935440+00:00",
+  "scope": "single_job_kernel_build_only_no_module_load_no_rule_changes",
+  "steps": [
+    {
+      "name": "prepare",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "upload",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "kernel-build",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "f82ca19fa6223d761bee562f01df02a9617253d81c49225c05579a0304cef67d"
+    }
+  ],
+  "status": "PASS",
+  "finished_at": "2026-12-03T13:59:18.054310+00:00"
+}

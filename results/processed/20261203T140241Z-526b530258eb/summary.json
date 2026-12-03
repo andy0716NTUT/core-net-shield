@@ -1,0 +1,14 @@
+{
+  "run_id": "20261203T140241Z-526b530258eb",
+  "host_alias": "netguard-server",
+  "role": "server",
+  "apply": true,
+  "script_sha256": "6707a960c5468fbed482edd075ca254391f29ca27d62559953fc961285c189ff",
+  "started_at": "2026-12-03T14:02:41.783469+00:00",
+  "finished_at": "2026-12-03T14:02:42.617349+00:00",
+  "status": "PASS",
+  "returncode": 0,
+  "raw_sha256": "fa7c1800b5c15dc115367d5688e75e92331356545886a6bf0fdfcda930ad81c1",
+  "scope": "minimal_prerequisites_and_user_workspace_only",
+  "reason": "initialization completed; see environment-validation.md"
+}

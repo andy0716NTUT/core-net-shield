@@ -1,0 +1,14 @@
+{
+  "run_id": "20261203T135157Z-63453395dad5",
+  "host_alias": "netguard-client",
+  "role": "client",
+  "apply": false,
+  "script_sha256": "fb63f590a9a3e9edd1b828fda1885a873eb643fc257fb6c501754264a93939bf",
+  "started_at": "2026-12-03T13:51:57.652115+00:00",
+  "finished_at": "2026-12-03T13:51:59.723931+00:00",
+  "status": "FAIL",
+  "returncode": 2,
+  "raw_sha256": "e40958b3787d1620e048da6c7eaa43b88d133585af33c9dc536e41ef1c430b0c",
+  "scope": "minimal_prerequisites_and_user_workspace_only",
+  "reason": "Windows CRLF transport; failed before mutation"
+}

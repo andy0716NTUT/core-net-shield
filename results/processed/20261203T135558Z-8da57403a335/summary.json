@@ -1,0 +1,43 @@
+{
+  "run_id": "20261203T135558Z-8da57403a335",
+  "source": "working-tree",
+  "baseline_sha": "d83a4c40c473fae69cd194656924f22a20237440",
+  "working_tree_hashes": {
+    "kernel/detector.c": "a8f3c01d20ff8e38525fe17bcdbe339f8adb7ca399b137551549cbdba9104654",
+    "kernel/detector.h": "bb270f9b122489711b5ffc6285fbbe5866f0deb61be0bad8e255e99f6a4e4af6",
+    "kernel/logger.c": "2de00fd386480c023e01ad9b47d3a7f799b3120e40a73740602d932313ebea2e",
+    "kernel/logger.h": "bfc441de0e21d24e77f9f3c445caf6a268caa4be5909537daf205b6468abe541",
+    "kernel/main.c": "a465447e84846c895095c9b219a21538759e31b33f3d61963758529058fbacf3",
+    "kernel/Makefile": "0188bcf4ccf4a25086c1338c001c48467c519f97713d2959b36b0b29921146e6",
+    "kernel/packet_decode.h": "2987b72ca7bb850e116f190ac833f98cbf892aa99ef037f239307c7f0353f4e0",
+    "kernel/packet_hook.c": "17f153d7f954c9cd5e47a4c2bf49d3b20bd2ccee2d9e7596a1d2f320a1f4068b",
+    "kernel/packet_hook.h": "09698ff299d772cd5075de1b329ebe885e3eb84f242baa0eac8f9b7b1b367479",
+    "kernel/proc_interface.c": "9f2c9f3fa9d95b70e88299b2aa633370ce498d0e56bd99a03234eb4f4dc994b0",
+    "kernel/proc_interface.h": "636b66e144ddf687aa8d9f5ebaf8b804ebb272fc0837a7b51260527ba531d5a5"
+  },
+  "source_archive_sha256": "7f161269a35a47584c3543f59e4ec4c2c42f58d570852d0254973e0e82624033",
+  "started_at": "2026-12-03T13:55:58.070510+00:00",
+  "scope": "single_job_kernel_build_only_no_module_load_no_rule_changes",
+  "steps": [
+    {
+      "name": "prepare",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "upload",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "kernel-build",
+      "returncode": 0,
+      "status": "PASS",
+      "raw_sha256": "8ec1f501cb02200e5f61251ba5094ff156ab2555b447d436032169993c954840"
+    }
+  ],
+  "status": "PASS",
+  "finished_at": "2026-12-03T13:56:05.133782+00:00"
+}

@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention; live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention and SQLite quota atomicity; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-04T02:40:30.462355+08:00",
+  "updated_at": "2026-12-04T07:35:26.3924506+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "c23613bf91e28d8f506e03913dccae624da4c3e0",
@@ -41,7 +41,7 @@
   "next": [
     "Do not rerun valid tests without changed source/failure evidence",
     "Prepare/verify an authorized no-egress isolated real-iptables compatibility test; if unavailable keep DEFERRED, never modify host/global/Azure rules to force it",
-    "Improve rotated-file tail drain, event-ledger quota recovery and reviewed config/legacy migration with offline fault injection; audit retention is bounded without pruning dedup history",
+    "Improve rotated-file tail drain and reviewed config/legacy migration with offline fault injection; hard SQLite quota fails atomically without pruning dedup history, but recovery remains manual",
     "Prepare controlled live rollout and rollback only after real adapter validation; do not enable cron on mock evidence",
     "TS1 operator-only: validate Azure pre-boot MokManager console before any key generation/import/reboot; do not repeat unchanged inventories",
     "Continue readonly management/dashboard and deployment documentation without fabricating runtime results"
@@ -93,7 +93,7 @@
       "results/processed/20261203T140018Z-16b9d787b2cf/summary.json",
       "results/processed/20261203T140224Z-cbde4ec682d6/summary.json"
     ],
-    "policy_windows": "results/processed/20261203T184028Z-8bd9e7589c9f/summary.json",
+    "policy_windows": "results/processed/20261203T233535Z-5c8e81e6ad50/summary.json",
     "policy_linux": "results/processed/20261203T150830Z-34fe72c9196e/summary.json",
     "trusted_signing_server": "results/processed/20261203T143936Z-850c59de98be/summary.json",
     "trusted_signing_client": "results/processed/20261203T143937Z-fe935118318a/summary.json",
@@ -142,8 +142,9 @@
     "default_mode": "detect_only",
     "chain": "NETGUARD_V2",
     "management_protection": "protected source CIDRs + SSH RETURN guards; live config/paths owner-only",
-    "offline_status": "PASS Windows 47/48 with 1 POSIX skip; Linux 47/47 (prior run)",
+    "offline_status": "PASS Windows 48/49 with 1 POSIX skip; Linux 47/47 (prior run)",
     "audit_retention": "4096 bounded audit rows with cumulative prune count/hash; events, cursors and bans are not automatically pruned",
+    "sqlite_quota": "actual SQLITE_FULL offline fault injection rolls back failing transaction and preserves committed dedup history; no automatic recovery claim",
     "kernel_event_ids": "per-load UUID + sequence; compiled, runtime not loaded",
     "real_iptables_status": "DEFERRED, no live firewall mutation this run",
     "legacy_rules_migrated": false,

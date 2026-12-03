@@ -22,6 +22,13 @@ class PolicyError(Exception):
     pass
 
 
+def state_capacity_error(exc):
+    """Map SQLite's hard quota signal without concealing other database faults."""
+    if "database or disk is full" in str(exc).lower():
+        return PolicyError("policy state capacity reached; input checkpoint not advanced")
+    return None
+
+
 def strict_json(text):
     def unique(pairs):
         result = {}
@@ -211,8 +218,14 @@ class Engine:
         if not isinstance(item, dict) or set(item) != {"event_id", "source_ip", "reason"}:
             raise PolicyError("invalid event schema")
         validated = event(item["event_id"], item["source_ip"], item["reason"])
-        with self.db:
-            return self._accept(validated)
+        try:
+            with self.db:
+                return self._accept(validated)
+        except sqlite3.DatabaseError as exc:
+            capacity = state_capacity_error(exc)
+            if capacity:
+                raise capacity from exc
+            raise
 
     def ingest(self, source: Path):
         if source.is_symlink():
@@ -237,28 +250,34 @@ class Engine:
             if not complete and len(block) >= MAX_LINE:
                 raise PolicyError("overlong unterminated alert; checkpoint retained")
             accepted = rejected = 0
-            with self.db:
-                if changed:
-                    self.audit("rotation", None, "GAP_POSSIBLE", "prior inode/truncated tail not claimed drained")
-                cursor = offset
-                for line in block[:complete].splitlines(keepends=True):
-                    legacy_id = "legacy:" + generation + ":" + str(cursor)
-                    try:
-                        if len(line) > MAX_LINE:
-                            raise PolicyError("event exceeds line limit")
-                        item = parse_line(line, legacy_id)
-                    except PolicyError as exc:
-                        rejected += 1
-                        self.audit("reject", None, "INVALID", str(exc))
-                    else:
-                        accepted += int(self._accept(item))
-                    cursor += len(line)
-                new_offset = offset + complete
-                handle.seek(0)
-                anchor_length = min(new_offset, 256)
-                anchor_hash = hashlib.sha256(handle.read(anchor_length)).hexdigest()
-                self.db.execute("INSERT OR REPLACE INTO cursors VALUES(?,?,?,?,?,?)",
-                    (stream, identity, new_offset, generation, anchor_length, anchor_hash))
+            try:
+                with self.db:
+                    if changed:
+                        self.audit("rotation", None, "GAP_POSSIBLE", "prior inode/truncated tail not claimed drained")
+                    cursor = offset
+                    for line in block[:complete].splitlines(keepends=True):
+                        legacy_id = "legacy:" + generation + ":" + str(cursor)
+                        try:
+                            if len(line) > MAX_LINE:
+                                raise PolicyError("event exceeds line limit")
+                            item = parse_line(line, legacy_id)
+                        except PolicyError as exc:
+                            rejected += 1
+                            self.audit("reject", None, "INVALID", str(exc))
+                        else:
+                            accepted += int(self._accept(item))
+                        cursor += len(line)
+                    new_offset = offset + complete
+                    handle.seek(0)
+                    anchor_length = min(new_offset, 256)
+                    anchor_hash = hashlib.sha256(handle.read(anchor_length)).hexdigest()
+                    self.db.execute("INSERT OR REPLACE INTO cursors VALUES(?,?,?,?,?,?)",
+                        (stream, identity, new_offset, generation, anchor_length, anchor_hash))
+            except sqlite3.DatabaseError as exc:
+                capacity = state_capacity_error(exc)
+                if capacity:
+                    raise capacity from exc
+                raise
             # Cursor and desired actions commit atomically before external I/O.
             return {"accepted": accepted, "rejected": rejected, "offset": new_offset,
                     "rotation_gap_possible": changed}

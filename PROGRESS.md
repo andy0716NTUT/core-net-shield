@@ -31,6 +31,9 @@
   不改他人 INPUT DROP，不 flush 全機規則；orphan owned rule 可明確 rollback。
 - 預設 detect_only，高封包數預設只觀察，永久 ban 預設關閉；live 必須 root-owned
   受控安裝、owner-only config/state、enforce＋--apply，仍未部署。
+- SQLite hard page quota 的實際 `SQLITE_FULL` 離線故障注入已驗證：完整提交的
+  event ledger 維持可重啟去重，觸發限制的 event transaction 完整 rollback，且
+  回報明確 capacity error；不將 quota 誤稱自動恢復或刪除 dedup history。
 - 舊四個腳本已委派統一 engine；危險 reset/cron/load/ban 等入口明確退休。
   proc 舊 mirror 標為 unverified，啟發式計數不再標成已確認 DDoS。
 - 文件與可重現合成資料操作：`docs/engineering/rule-lifecycle.md`。
@@ -40,6 +43,9 @@
 - Audit quota handling：`20261203T184028Z-8bd9e7589c9f`，Windows 48 tests＝47 PASS＋
   1 POSIX skip。audit retention、跨 restart prune checkpoint、event ledger 保留均為
   offline/mock PASS；不是實際 iptables、封包阻擋或完整 quota recovery PASS。
+- SQLite event-ledger page quota：`20261203T233535Z-5c8e81e6ad50`，Windows 49 tests＝
+  48 PASS＋1 POSIX skip；實際 SQLite quota signal 的離線／mock backend evidence，
+  不是 real iptables、封包阻擋或 quota recovery PASS。
 - Windows：`20261203T150810Z-7ed818c2a558`，47 tests＝46 PASS＋1 POSIX skip。
 - Linux：`20261203T150830Z-34fe72c9196e`，47 PASS、0 skipped，含真 shell wrappers。
 - 最新 Azure build：`20261203T151349Z-b2c5f776a4d4` PASS；僅建置，未簽署／載入。

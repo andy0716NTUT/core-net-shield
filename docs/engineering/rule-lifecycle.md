@@ -30,6 +30,10 @@ SKIPPED_ACTIVE_POLICY_PROCESS，exit 3，不排隊。SQLite synchronous=FULL、
 DELETE journal；資料庫限制 8192 pages（新 DB 預設約 32 MiB），來源列 admission
 上限 1024、每批最多 256 KiB、每行最多 8192 bytes。到限／SQL 失敗明確失敗，
 保留 cursor／去重歷史，不靜默丟資料。journal／檔案系統的額外成本另算。
+其中 SQLite 回傳 `database or disk is full` 時，engine 回報明確 capacity error；
+觸發該限制的 event transaction rollback，既有 committed event ledger 仍可重啟去重。
+此項以小型實際 SQLite page quota 的離線故障注入驗證，不代表 real filesystem-full
+或 live firewall quota recovery。
 
 audit 另採有界保留（4096 筆）。超過上限時只會在同一 SQLite transaction
 移除最舊 audit rows，並累加 `audit_pruned_count` 與鏈式 SHA-256

@@ -1,5 +1,22 @@
 # NetGuard Engineering Log
 
+## 2026-12-04：SQLite 狀態配額故障原子性
+
+【本次目標】補齊有限 SQLite event ledger 在真實 page quota 耗盡時的離線故障證據。
+
+【實際完成工作】將 SQLite 的 `database or disk is full` 明確映射成 policy capacity
+error，不掩蓋其他 database error。新增測試在 schema 初始化後將實際 SQLite page
+limit 降到目前大小，再持續寫入事件直到 SQLite 回報 `SQLITE_FULL`；驗證失敗事件 ID
+沒有部分寫入、先前已提交的 ledger 可重啟並保持 dedup。
+
+【測試與驗收證據】不可覆寫 Windows run
+`20261203T233535Z-5c8e81e6ad50`：49 tests，48 PASS、1 POSIX skip。範圍為離線
+SQLite／mock firewall；沒有 iptables 套用、runtime detector 或實際 blocking 證據。
+
+【已知問題及限制】這證明 quota 會明確失敗並保留已提交 state，不是資料保留策略、
+自動 quota recovery 或 live filesystem-full acceptance。真實 firewall rendering 與
+isolated rollout 仍 DEFERRED。
+
 ## 2026-12-03：V2 接手與首輪離線修補（進行中）
 
 【本次目標】建立官方排程、確認互斥與環境，優先修補可獨立驗證的風險。

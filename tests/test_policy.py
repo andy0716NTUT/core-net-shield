@@ -260,6 +260,29 @@ class PolicyTests(unittest.TestCase):
                 self.engine.accept(self.sample("event2", "198.51.100.2"))
         self.assertEqual(self.engine.status()["event_count"], 1)
 
+    def test_sqlite_page_quota_failure_keeps_committed_event_history(self):
+        # Exercise SQLite's actual SQLITE_FULL path, not a mocked exception.
+        # The cap is lowered only after the schema is initialized so a later
+        # event transaction must either commit in full or leave no partial ID.
+        pages = self.engine.db.execute("PRAGMA page_count").fetchone()[0]
+        self.engine.db.execute("PRAGMA max_page_count = " + str(pages))
+        self.assertEqual(self.engine.db.execute("PRAGMA max_page_count").fetchone()[0], pages)
+        committed = []
+        for number in range(4096):
+            item = self.sample("quota-" + str(number), "198.51.100." + str(number % 250 + 1))
+            try:
+                self.engine.accept(item)
+            except PolicyError as exc:
+                self.assertEqual(str(exc), "policy state capacity reached; input checkpoint not advanced")
+                self.assertNotIn(item["event_id"], [row[0] for row in self.engine.db.execute("SELECT id FROM events")])
+                break
+            committed.append(item)
+        else:
+            self.fail("SQLite page quota did not trigger")
+        self.restart()
+        self.assertEqual(self.engine.status()["event_count"], len(committed))
+        self.assertFalse(self.engine.accept(committed[-1]))
+
     def test_audit_retention_preserves_event_ledger_and_prune_checkpoint(self):
         with patch("netguard.policy.MAX_AUDIT", 2):
             for number in range(3):

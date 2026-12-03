@@ -8,7 +8,9 @@
 - **PARTIAL / OPEN runtime**：舊 shell 已由 SQLite engine 取代，transaction、
   去重、重試、專用 chain 與管理 guards 有離線／mock 證據；未驗收真實
   iptables-nft/legacy rendering、rollout、設定 migration、資料保留／quota
-  到限復原。兩台仍未部署自動封鎖 cron，不由 mock 推論實際 blocking。
+  到限復原。SQLite hard page quota 的 rollback／restart dedup 有離線證據，
+  但不是自動資料回收、filesystem-full 或 live quota recovery。兩台仍未部署
+  自動封鎖 cron，不由 mock 推論實際 blocking。
 - 固定窗警報有窗邊界盲點；TCP/UDP 共用埠集合；來源 IP 不等於使用者；
   高封包數不等於攻擊。沒有誤判率、真實 detector recall 或阻擋率證據。
 - Source table 仍為線性鎖內查找；256 slots/表；60 秒 lazy reuse。沒有

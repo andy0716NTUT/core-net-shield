@@ -17,6 +17,10 @@ SQLite／mock firewall；沒有 iptables 套用、runtime detector 或實際 blo
 自動 quota recovery 或 live filesystem-full acceptance。真實 firewall rendering 與
 isolated rollout 仍 DEFERRED。
 
+【Git 同步】`ceed00b63a41f47da87562fd56bcff689261d468` 已 push 至
+`origin/codex/netguard-engineering-v2`，以 `git ls-remote` 讀回相同 SHA；沒有 main
+push、force push 或 merge。
+
 ## 2026-12-03：V2 接手與首輪離線修補（進行中）
 
 【本次目標】建立官方排程、確認互斥與環境，優先修補可獨立驗證的風險。

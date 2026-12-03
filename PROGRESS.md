@@ -77,3 +77,6 @@
 
 Audit quota engineering commit `c23613bf91e28d8f506e03913dccae624da4c3e0` 已 push 至
 `origin/codex/netguard-engineering-v2`；無 main push、force push 或 merge。
+
+SQLite quota atomicity commit `ceed00b63a41f47da87562fd56bcff689261d468` 已 push 並以
+`ls-remote` 讀回相同 SHA；範圍仍為離線 SQLite／mock firewall，不是 runtime blocking。

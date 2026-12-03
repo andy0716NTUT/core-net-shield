@@ -15,6 +15,7 @@ REASONS = {"port_activity", "high_packet_count"}
 MAX_BATCH = 256 * 1024
 MAX_LINE = 8192
 MAX_BANS = 1024
+MAX_AUDIT = 4096
 
 
 class PolicyError(Exception):
@@ -157,6 +158,23 @@ class Engine:
         self.db.close()
 
     def audit(self, action, address, outcome, detail=""):
+        # Audit evidence has a bounded window so it cannot consume the finite
+        # SQLite budget reserved for event IDs and durable desired state.
+        # This never prunes events, cursors, or bans.
+        overflow = self.db.execute("SELECT count(*) FROM audit").fetchone()[0] - MAX_AUDIT + 1
+        if overflow > 0:
+            rows = self.db.execute(
+                "SELECT id,at,action,ip,outcome,detail FROM audit ORDER BY id LIMIT ?", (overflow,)
+            ).fetchall()
+            previous = self.db.execute("SELECT value FROM meta WHERE key='audit_pruned_hash'").fetchone()
+            digest = previous[0] if previous else "0" * 64
+            for row in rows:
+                digest = hashlib.sha256((digest + json.dumps(list(row), separators=(",", ":"), ensure_ascii=True)).encode()).hexdigest()
+            self.db.executemany("DELETE FROM audit WHERE id=?", ((row["id"],) for row in rows))
+            total = self.db.execute("SELECT value FROM meta WHERE key='audit_pruned_count'").fetchone()
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('audit_pruned_count', ?)",
+                            (str((int(total[0]) if total else 0) + len(rows)),))
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('audit_pruned_hash', ?)", (digest,))
         self.db.execute("INSERT INTO audit(at,action,ip,outcome,detail) VALUES(?,?,?,?,?)",
                         (self.now(), action, address, outcome, detail[:1024]))
 
@@ -309,8 +327,13 @@ class Engine:
                 "errors": errors + len(orphans), "orphaned_owned_rules": orphans}
 
     def status(self):
+        pruned = self.db.execute("SELECT value FROM meta WHERE key='audit_pruned_count'").fetchone()
+        digest = self.db.execute("SELECT value FROM meta WHERE key='audit_pruned_hash'").fetchone()
         return {"mode": self.policy.mode,
                 "event_count": self.db.execute("SELECT count(*) FROM events").fetchone()[0],
                 "bans": [dict(row) for row in self.db.execute("SELECT * FROM bans ORDER BY ip")],
                 "cursors": [dict(row) for row in self.db.execute("SELECT * FROM cursors")],
-                "audit_count": self.db.execute("SELECT count(*) FROM audit").fetchone()[0]}
+                "audit_count": self.db.execute("SELECT count(*) FROM audit").fetchone()[0],
+                "audit_retention": {"retained_limit": MAX_AUDIT,
+                                    "pruned_count": int(pruned[0]) if pruned else 0,
+                                    "pruned_hash": digest[0] if digest else None}}

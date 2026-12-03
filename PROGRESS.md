@@ -37,6 +37,9 @@
 
 ## 本輪驗收與證據
 
+- Audit quota handling：`20261203T184028Z-8bd9e7589c9f`，Windows 48 tests＝47 PASS＋
+  1 POSIX skip。audit retention、跨 restart prune checkpoint、event ledger 保留均為
+  offline/mock PASS；不是實際 iptables、封包阻擋或完整 quota recovery PASS。
 - Windows：`20261203T150810Z-7ed818c2a558`，47 tests＝46 PASS＋1 POSIX skip。
 - Linux：`20261203T150830Z-34fe72c9196e`，47 PASS、0 skipped，含真 shell wrappers。
 - 最新 Azure build：`20261203T151349Z-b2c5f776a4d4` PASS；僅建置，未簽署／載入。
@@ -51,8 +54,9 @@
 
 1. 優先獨立工作：無出口隔離環境的真實 iptables-nft/legacy 相容性規格／驗證；
    環境不具備則 DEFERRED，不為測試擴大權限、改主機安全設定或 VM 防火牆。
-2. rotation 舊尾端 drain、quota 到限恢復、策略／legacy state migration 的離線
-   故障注入；不刪去重歷史來假裝容量恢復，不接管無標記舊 INPUT rule。
+2. rotation 舊尾端 drain、event-ledger quota 到限恢復、策略／legacy state migration
+   的離線故障注入；audit retention 已降低 audit 競爭，但不刪去重歷史來假裝容量
+   恢復，也不接管無標記舊 INPUT rule。
 3. 規則 live rollout／路徑權限／管理連線及回退需額外實證；不因 mock PASS
    就啟用 cron。UI/Dashboard、完整部署生命週期與最終成果報告尚未完成。
 4. TS1 只等人工確認 console／registration／reboot 窗口；不阻止其他工作，

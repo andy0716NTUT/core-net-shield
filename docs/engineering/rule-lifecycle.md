@@ -31,6 +31,12 @@ DELETE journal；資料庫限制 8192 pages（新 DB 預設約 32 MiB），來�
 上限 1024、每批最多 256 KiB、每行最多 8192 bytes。到限／SQL 失敗明確失敗，
 保留 cursor／去重歷史，不靜默丟資料。journal／檔案系統的額外成本另算。
 
+audit 另採有界保留（4096 筆）。超過上限時只會在同一 SQLite transaction
+移除最舊 audit rows，並累加 `audit_pruned_count` 與鏈式 SHA-256
+`audit_pruned_hash`；event ledger、cursor、ban desired/applied state 絕不因 quota
+自動移除。這只能降低 audit 對有限 SQLite 配額的競爭，不能把 event-ledger
+已滿偽裝成已恢復；後者仍須明確失敗及人工資料保留決策。
+
 event ledger 唯一鍵確保同 ID 同 payload 只計一次，不同 payload 的 ID collision
 使整批 rollback，供人工檢查。新 Kernel 警報使用每次模組載入的 UUID＋64-bit
 序號；讀取者也接受 structured JSONL 的明確 event_id。Kernel 新格式編譯 PASS，

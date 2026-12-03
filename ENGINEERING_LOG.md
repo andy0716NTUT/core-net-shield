@@ -167,3 +167,29 @@ diff check 通過，無兩台管理位址或 SSH 私鑰檔名，沒有 signing p
 Windows sandbox 中 Get-Process 未能列出 holder PID；改以仍存活的工具 session
 及真實 lock contender 回報 SKIPPED 確認互斥仍有效，不以 PID 列舉結果刪鎖或搶鎖。
 完成本 checkpoint 同步後釋放 holder。未修改 main、未 force push 或 merge。
+
+## 2026-12-04：Policy audit quota 保留界線
+
+【執行日期及時間】2026-12-04，Asia/Taipei；offline run `20261203T184028Z-8bd9e7589c9f`。
+
+【本次目標】降低 bounded SQLite state 中 audit 與不可刪事件去重／desired state 競逐空間的風險。
+
+【實際完成工作】audit table 現保留最近 4096 筆；超限前在同一 transaction prune 最舊 audit rows，並在 meta 累加移除筆數及鏈式 SHA-256 checkpoint。status 會回報 retained limit、pruned count 與 hash；event ledger、cursor、ban desired/applied state 沒有自動刪除路徑。
+
+【技術決策及理由】audit 使用有界 retained window 及 cumulative checkpoint，讓 SQLite 優先保留重送去重與可恢復規則意圖。event ledger 達 page quota 仍須透明失敗及人工 retention 決策，不能藉清除 dedup history 偽造恢復。
+
+【系統架構改善】quota policy 從單一 max_page_count 補上 audit retention boundary；不影響 SQLite transaction、outbox、cursor 或 firewall adapter 邊界。
+
+【防禦能力改善】無新防禦種類或 live rule；預設 detect_only 與 management guard 不變。
+
+【效能量測結果】無 PPS、latency、CPU、真實 iptables 或封包阻擋量測；不將本輪 48 個離線測試當作性能證據。
+
+【安全及可靠性改善】新增 fault-injection test 證明跨 restart 的 prune checkpoint 累計、audit 上限和四個唯一 event IDs 均可維持；不載入 module、不連線 Azure、不修改 firewall 或安全設定。
+
+【測試與驗收證據】Windows `20261203T184028Z-8bd9e7589c9f`：48 tests，47 PASS，1 POSIX skip，returncode 0，raw SHA-256 `a53450881b10250962bae88e7483a5139431118b66564c73eafa630be6d45920`。範圍為 offline policy/mock firewall/readonly probe regression；不構成 real iptables rendering、application 或 actual blocking PASS。
+
+【Git Commit】本項程式、測試、文件與 sanitized summary 將於 diff/secret check 後推送至 `codex/netguard-engineering-v2`；不推 main、不 force push 或 merge。
+
+【已知問題及限制】event ledger 本身到達 SQLite page quota 仍會明確失敗；rotation old-inode tail drain、legacy/config migration、真實 iptables isolated acceptance、live management rollback 與 TS1 trusted loading 仍未完成。
+
+【下一步】保持 audit bound，針對 event-ledger quota、rotation 和 reviewed migration 做獨立 fault injection；沒有隔離授權不操作 live firewall。

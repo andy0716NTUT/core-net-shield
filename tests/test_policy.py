@@ -260,6 +260,22 @@ class PolicyTests(unittest.TestCase):
                 self.engine.accept(self.sample("event2", "198.51.100.2"))
         self.assertEqual(self.engine.status()["event_count"], 1)
 
+    def test_audit_retention_preserves_event_ledger_and_prune_checkpoint(self):
+        with patch("netguard.policy.MAX_AUDIT", 2):
+            for number in range(3):
+                self.engine.accept(self.sample("audit-" + str(number)))
+            state = self.engine.status()
+            self.assertEqual(state["event_count"], 3)
+            self.assertEqual(state["audit_count"], 2)
+            self.assertEqual(state["audit_retention"]["pruned_count"], 1)
+            self.assertRegex(state["audit_retention"]["pruned_hash"], r"^[0-9a-f]{64}$")
+            self.restart()
+            self.engine.accept(self.sample("audit-3"))
+            state = self.engine.status()
+            self.assertEqual(state["event_count"], 4)
+            self.assertEqual(state["audit_count"], 2)
+            self.assertEqual(state["audit_retention"]["pruned_count"], 2)
+
     def test_orphan_owned_rule_is_reported_and_project_rollback_clears_it(self):
         self.backend.rules.add("198.51.100.99")
         self.assertEqual(self.engine.reconcile()["orphaned_owned_rules"], ["198.51.100.99"])

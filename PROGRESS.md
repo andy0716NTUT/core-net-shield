@@ -107,3 +107,7 @@ SQLite quota atomicity commit `ceed00b63a41f47da87562fd56bcff689261d468` 已 pus
 Rotation-tail engineering commit `178246adf36ce23d4b555317f5e07a184636a0c3` 已 push，
 並以 `ls-remote` 讀回相同 SHA。範圍仍不是 live iptables、packet blocking 或 rotation
 loss=0 證據。
+
+State-schema refusal engineering commit `d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8` 已 push，
+並以 `ls-remote` 讀回相同 SHA。範圍為 offline SQLite schema refusal，並非 legacy
+migration conversion 或 live rollout 驗收。

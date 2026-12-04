@@ -25,7 +25,9 @@ verification 明確關閉，避免清理階段殘留 lock。沒有觸及真實 f
 未關閉導致 Windows cleanup lock，證據保留。修正後不可覆寫 run `20261204T094225Z-20786d0e39a5` PASS：
 53 tests，52 PASS、1 POSIX skip；僅 offline SQLite／mock firewall。
 
-【Git Commit】待完成 diff／秘密檢查及專用工程分支同步後記錄。
+【Git Commit】工程 commit `d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8` 已 push 至
+`origin/codex/netguard-engineering-v2`，並以 `git ls-remote` 讀回相同 SHA；沒有 main push、
+force push 或 merge。
 
 【已知問題及限制】沒有 legacy schema converter 或 live migration；真人審核、備份／rollback procedure、
 real iptables compatibility、runtime detection 與實際 blocking 仍未驗收。

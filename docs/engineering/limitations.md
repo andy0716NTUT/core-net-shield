@@ -26,7 +26,9 @@
   live installer、完整卸載、UI/Dashboard、最終書審報告尚未完成。
 - TS1 官方機制／唯讀信任盤點及人工 SOP 完成，但 MokManager 的 Azure
   開機前控制台實際可操作性未驗證；不自動建立／匯入 signing key 或重開機。
-- 舊無 event_id 的歷史 log 跨 inode replay 不能保證語意去重；新 Kernel
+- 舊無 event_id 的歷史 log 跨 inode replay 不能保證語意去重。若呼叫端保留並明確
+  指定、且 inode 精確吻合前一 cursor，V2 可離線排空至多 256 KiB 的完整 rename tail；
+  copytruncate、替換／未保留舊 inode、超限或未完成尾端仍不宣稱無遺失。新 Kernel
   ID 與 JSONL ledger 已有 parser 測試，producer runtime 仍待簽章後驗收。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能

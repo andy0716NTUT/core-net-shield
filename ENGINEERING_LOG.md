@@ -1,5 +1,41 @@
 # NetGuard Engineering Log
 
+## 2026-12-04：受驗證輪替 inode 尾端排空
+
+【本次目標】降低 rename rotation 在前一 inode 保留且可驗證時的舊尾端遺失風險，不猜測或接管不明檔案。
+
+【實際完成工作】`ingest --drain-from` 要求呼叫端明確提供 rotated predecessor。Engine 對比
+device/inode 與 durable cursor 的前一 identity；相符才先讀取 checkpoint 後的完整舊尾端、再
+處理新 stream，兩者的 ledger、audit 與新 cursor 同一 SQLite transaction。新增 successful drain
+和 substituted inode refusal 測試。
+
+【技術決策及理由】不自動 glob 或以輪替檔名判定所有權。symlink／同一路徑、inode 不符、檔案縮短、
+超過 256 KiB 的尾端或未完成尾行都 fail closed，保持舊 cursor。這避免將錯誤舊檔的 legacy
+byte-position ID 納入 state；structured event 仍由 event ledger 去重。
+
+【系統架構改善】cursor identity 已從僅偵測 rotation，提升為可供 explicit predecessor 驗證及
+bounded tail drain 的信任邊界；沒有改變 detect_only 預設或 firewall adapter。
+
+【防禦能力改善】沒有新增偵測種類或實際封鎖；未提供 verified predecessor 時仍記錄 GAP_POSSIBLE，
+不能報 rotation event loss=0。
+
+【效能量測結果】無 PPS、latency 或 packet blocking 數據；256 KiB 是安全批次上限，不是效能測量。
+
+【安全及可靠性改善】拒絕替換 inode 與 symlink；成功路徑／拒絕路徑均在離線測試。SQLite/mock evidence
+不代表真實 iptables、copytruncate、filesystem 故障或 runtime logrotate integration acceptance。
+
+【測試與驗收證據】不可覆寫 Windows run `20261204T043559Z-d465c222dd1e`：51 tests，50 PASS、
+1 POSIX skip；公開摘要含 source hashes，raw evidence 保留本機。
+
+【Git Commit】工程 commit `178246adf36ce23d4b555317f5e07a184636a0c3` 已 push，並以
+`git ls-remote` 讀回相同 SHA；沒有 main push、force push 或 merge。
+
+【已知問題及限制】只涵蓋保留且 explicit 指定的 rename predecessor；不會自動發現舊檔，也不涵蓋
+copytruncate、未保留舊 inode、>256 KiB tail、未結束尾行或 live firewall/blocking。
+
+【下一步】維持真實 iptables isolated validation DEFERRED；繼續 reviewed policy／legacy state migration
+fault injection，且不因離線 PASS 啟用 cron。
+
 ## 2026-12-04：SQLite 狀態配額故障原子性
 
 【本次目標】補齊有限 SQLite event ledger 在真實 page quota 耗盡時的離線故障證據。

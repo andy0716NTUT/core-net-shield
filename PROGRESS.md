@@ -4,6 +4,17 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：輪替舊 inode 尾端排空
+
+- alert log 的 rename rotation 新增呼叫端明確指定的 `ingest --drain-from <rotated-file>`。
+  只有該檔 device/inode 精確吻合持久 cursor 的前一 inode，才會先排空 checkpoint 後的
+  完整舊尾端、再處理新 stream；兩者與 cursor 在同一 SQLite transaction 提交。
+- 不猜測 `*.1` 名稱或掃描目錄。替換 inode、同一路徑／symlink、尾端超過 256 KiB 或
+  未完成行全部拒絕，cursor 不前進；未提供受驗證舊 inode 時仍如實報 `GAP_POSSIBLE`。
+  這不是 copytruncate 或真實 firewall 驗收。
+- Windows immutable run `20261204T043559Z-d465c222dd1e`：51 tests＝50 PASS＋1 POSIX
+  skip，涵蓋成功排空與替換 inode 拒絕；範圍為離線 SQLite／mock firewall。
+
 ## 本輪：TS1 Trusted Signing
 
 - 已依 Microsoft Azure、Ubuntu、Linux Kernel 官方文件確認正式 MOK／sign-file
@@ -80,3 +91,7 @@ Audit quota engineering commit `c23613bf91e28d8f506e03913dccae624da4c3e0` 已 pu
 
 SQLite quota atomicity commit `ceed00b63a41f47da87562fd56bcff689261d468` 已 push 並以
 `ls-remote` 讀回相同 SHA；範圍仍為離線 SQLite／mock firewall，不是 runtime blocking。
+
+Rotation-tail engineering commit `178246adf36ce23d4b555317f5e07a184636a0c3` 已 push，
+並以 `ls-remote` 讀回相同 SHA。範圍仍不是 live iptables、packet blocking 或 rotation
+loss=0 證據。

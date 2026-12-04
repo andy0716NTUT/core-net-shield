@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention and SQLite quota atomicity; live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity and verified rotated-inode tail drain; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-04T07:35:26.3924506+08:00",
+  "updated_at": "2026-12-04T12:36:36.3690157+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "ceed00b63a41f47da87562fd56bcff689261d468",
+  "last_completed_commit": "178246adf36ce23d4b555317f5e07a184636a0c3",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -41,7 +41,7 @@
   "next": [
     "Do not rerun valid tests without changed source/failure evidence",
     "Prepare/verify an authorized no-egress isolated real-iptables compatibility test; if unavailable keep DEFERRED, never modify host/global/Azure rules to force it",
-    "Improve rotated-file tail drain and reviewed config/legacy migration with offline fault injection; hard SQLite quota fails atomically without pruning dedup history, but recovery remains manual",
+    "Continue reviewed config/legacy-state migration fault injection; verified rename rotation can drain an explicit matching predecessor, while copytruncate/unretained tails and quota recovery remain manual",
     "Prepare controlled live rollout and rollback only after real adapter validation; do not enable cron on mock evidence",
     "TS1 operator-only: validate Azure pre-boot MokManager console before any key generation/import/reboot; do not repeat unchanged inventories",
     "Continue readonly management/dashboard and deployment documentation without fabricating runtime results"
@@ -93,7 +93,7 @@
       "results/processed/20261203T140018Z-16b9d787b2cf/summary.json",
       "results/processed/20261203T140224Z-cbde4ec682d6/summary.json"
     ],
-    "policy_windows": "results/processed/20261203T233535Z-5c8e81e6ad50/summary.json",
+    "policy_windows": "results/processed/20261204T043559Z-d465c222dd1e/summary.json",
     "policy_linux": "results/processed/20261203T150830Z-34fe72c9196e/summary.json",
     "trusted_signing_server": "results/processed/20261203T143936Z-850c59de98be/summary.json",
     "trusted_signing_client": "results/processed/20261203T143937Z-fe935118318a/summary.json",
@@ -117,10 +117,10 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "ceed00b63a41f47da87562fd56bcff689261d468",
+    "engineering_commit": "178246adf36ce23d4b555317f5e07a184636a0c3",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "ceed00b63a41f47da87562fd56bcff689261d468",
-    "checkpoint_note": "SQLite quota atomicity engineering commit pushed and read back; this pending documentation-only checkpoint is deliberately separate."
+    "remote_sha_verified": "178246adf36ce23d4b555317f5e07a184636a0c3",
+    "checkpoint_note": "Verified rotated-inode tail drain engineering commit pushed and read back; this documentation checkpoint follows synchronization."
   },
   "trusted_signing": {
     "work_item": "TS1",
@@ -142,9 +142,10 @@
     "default_mode": "detect_only",
     "chain": "NETGUARD_V2",
     "management_protection": "protected source CIDRs + SSH RETURN guards; live config/paths owner-only",
-    "offline_status": "PASS Windows 48/49 with 1 POSIX skip; Linux 47/47 (prior run)",
+    "offline_status": "PASS Windows 50/51 with 1 POSIX skip; Linux 47/47 (prior run)",
     "audit_retention": "4096 bounded audit rows with cumulative prune count/hash; events, cursors and bans are not automatically pruned",
     "sqlite_quota": "actual SQLITE_FULL offline fault injection rolls back failing transaction and preserves committed dedup history; no automatic recovery claim",
+    "rotation_tail_drain": "explicit matching predecessor inode drains bounded complete rename tail atomically with new cursor; copytruncate/unretained tail remains unverified",
     "kernel_event_ids": "per-load UUID + sequence; compiled, runtime not loaded",
     "real_iptables_status": "DEFERRED, no live firewall mutation this run",
     "legacy_rules_migrated": false,

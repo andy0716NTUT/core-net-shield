@@ -16,6 +16,7 @@ MAX_BATCH = 256 * 1024
 MAX_LINE = 8192
 MAX_BANS = 1024
 MAX_AUDIT = 4096
+STATE_TABLES = frozenset({"meta", "events", "bans", "audit", "cursors"})
 
 
 class PolicyError(Exception):
@@ -143,6 +144,14 @@ class Engine:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("PRAGMA journal_mode=DELETE")
         self.db.execute("PRAGMA max_page_count=8192")  # Bounded local state; fail rather than lose dedup history.
+        tables = {row[0] for row in self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        )}
+        # A pre-existing database is evidence, not an invitation to infer a
+        # migration.  In particular, old violations/state databases must not
+        # acquire partial V2 tables merely because their path was selected.
+        if tables and tables != STATE_TABLES:
+            raise PolicyError("existing policy database has an unreviewed schema; state migration required")
         self.db.executescript('''
           CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT NOT NULL, at INTEGER NOT NULL, decision TEXT NOT NULL);

@@ -30,6 +30,8 @@
   指定、且 inode 精確吻合前一 cursor，V2 可離線排空至多 256 KiB 的完整 rename tail；
   copytruncate、替換／未保留舊 inode、超限或未完成尾端仍不宣稱無遺失。新 Kernel
   ID 與 JSONL ledger 已有 parser 測試，producer runtime 仍待簽章後驗收。
+- SQLite engine 現可拒絕未知或不完整 state schema 且不改寫它，但尚沒有 legacy
+  schema converter、經人工審核的 migration procedure 或 live migration acceptance。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

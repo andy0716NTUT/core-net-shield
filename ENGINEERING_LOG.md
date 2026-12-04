@@ -1,5 +1,38 @@
 # NetGuard Engineering Log
 
+## 2026-12-04：拒絕未審核的 SQLite state migration
+
+【本次目標】確保選到舊 SQLite state path 時不會因 V2 engine 初始化而留下部分 schema 或變更舊證據。
+
+【實際完成工作】Engine 在建立任何 V2 table 前檢視 SQLite user tables；空 DB 才 bootstrap，完整 V2
+schema 才可開啟。含 legacy table、混合 table 或只有部分 V2 table 的既有 DB 會明確拒絕。新增
+legacy `violations` state 與 partial V2 `meta` fault-injection tests，驗證拒絕後 table 集合及原 row 不變。
+
+【技術決策及理由】未知 state 不是 migration 授權。fail closed 可避免看似安全的 config 啟動悄悄
+建立 V2 tables，讓後續人工 migration 難以判定原始狀態；本輪不嘗試猜測或轉換 legacy schema。
+
+【系統架構改善】SQLite state 的信任邊界從 policy fingerprint 延伸至 schema identity；完整 V2 state
+仍維持原有 fingerprint mismatch refusal。
+
+【防禦能力改善】沒有新增偵測或實際封鎖，detect_only／管理來源 guards 與 firewall adapter 未改變。
+
+【效能量測結果】無 PPS、latency 或 packet blocking 數據。
+
+【安全及可靠性改善】避免 legacy evidence 被隱式 schema mutation；Windows SQLite handles 在 test
+verification 明確關閉，避免清理階段殘留 lock。沒有觸及真實 firewall 或 Azure 主機。
+
+【測試與驗收證據】首次 run `20261204T094159Z-819e24a23afb` FAIL：測試端 readback connection
+未關閉導致 Windows cleanup lock，證據保留。修正後不可覆寫 run `20261204T094225Z-20786d0e39a5` PASS：
+53 tests，52 PASS、1 POSIX skip；僅 offline SQLite／mock firewall。
+
+【Git Commit】待完成 diff／秘密檢查及專用工程分支同步後記錄。
+
+【已知問題及限制】沒有 legacy schema converter 或 live migration；真人審核、備份／rollback procedure、
+real iptables compatibility、runtime detection 與實際 blocking 仍未驗收。
+
+【下一步】維持 real iptables isolated validation DEFERRED；繼續 deployment path／state migration planning
+與 readonly management documentation，不將 mock evidence 當作 live rollout 依據。
+
 ## 2026-12-04：受驗證輪替 inode 尾端排空
 
 【本次目標】降低 rename rotation 在前一 inode 保留且可驗證時的舊尾端遺失風險，不猜測或接管不明檔案。

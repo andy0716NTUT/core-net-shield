@@ -94,8 +94,10 @@ SSH_CONNECTION。管理來源必須顯式列出；範例 CIDR 是保留測試位
 live alert input 也須受 root 路徑保護。全專案 rollback 另需 `--confirm`。
 
 policy fingerprint 綁 DB；mode／策略變更需 reviewed migration，沒有隱藏自動
-migration。舊 violations.db／block.log／offset 及未標記 INPUT rules **不自動
-匯入或刪除**。沒有 live installer／cron rollout；目前不要在 VM 啟用 apply。
+migration。若指定的 SQLite 檔已含未知、legacy 或不完整 V2 table schema，engine 在
+建立 V2 tables 前就拒絕，且不變更該檔；這避免誤把舊 state 變成部分 V2 schema。
+舊 violations.db／block.log／offset 及未標記 INPUT rules **不自動匯入或刪除**。
+沒有 live installer／cron rollout；目前不要在 VM 啟用 apply。
 
 ## 可重現的安全操作（全部合成資料，沒有防火牆操作）
 

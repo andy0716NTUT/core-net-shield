@@ -4,6 +4,18 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：既有／legacy SQLite state 遷移防護
+
+- policy engine 現在會在 schema 寫入前盤點既有 SQLite user tables。只接受完整、
+  已知的 V2 schema；未知 legacy table 或 partial V2 state 一律拒絕，要求人工
+  reviewed migration，且不新增 V2 tables、不改寫原始資料。
+- Windows immutable run `20261204T094225Z-20786d0e39a5`：53 tests＝52 PASS＋1
+  POSIX skip，涵蓋 legacy `violations` DB 與 partial V2 `meta` DB 的 byte/state
+  preservation。先前同輪 `20261204T094159Z-819e24a23afb` 因測試驗證連線未關閉
+  而 FAIL，已保留；修正僅在 tests，並以新 Run ID 通過。
+- 這是 migration refusal／SQLite mock evidence，不是 legacy data conversion、
+  quota recovery、real iptables、runtime detection 或 packet blocking。
+
 ## 本輪：輪替舊 inode 尾端排空
 
 - alert log 的 rename rotation 新增呼叫端明確指定的 `ingest --drain-from <rotated-file>`。

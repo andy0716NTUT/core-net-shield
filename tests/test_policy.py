@@ -340,6 +340,38 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(PolicyError):
             Engine(self.root / "other.sqlite3", self.policy)  # no backend cannot silently enforce
 
+    def test_legacy_sqlite_state_is_refused_without_schema_mutation(self):
+        path = self.root / "violations.db"
+        with contextlib.closing(sqlite3.connect(path)) as legacy:
+            legacy.execute("CREATE TABLE violations (source TEXT PRIMARY KEY, count INTEGER NOT NULL)")
+            legacy.execute("INSERT INTO violations VALUES ('198.51.100.1', 7)")
+            legacy.commit()
+        with self.assertRaisesRegex(PolicyError, "unreviewed schema"):
+            Engine(path, Policy())
+        with contextlib.closing(sqlite3.connect(path)) as legacy:
+            tables = {row[0] for row in legacy.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            )}
+            self.assertEqual(tables, {"violations"})
+            self.assertEqual(legacy.execute("SELECT source,count FROM violations").fetchone(),
+                             ("198.51.100.1", 7))
+
+    def test_partial_v2_schema_is_refused_without_completing_it(self):
+        path = self.root / "partial.sqlite3"
+        with contextlib.closing(sqlite3.connect(path)) as partial:
+            partial.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            partial.execute("INSERT INTO meta VALUES ('policy', 'old-fingerprint')")
+            partial.commit()
+        with self.assertRaisesRegex(PolicyError, "unreviewed schema"):
+            Engine(path, Policy())
+        with contextlib.closing(sqlite3.connect(path)) as partial:
+            tables = {row[0] for row in partial.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            )}
+            self.assertEqual(tables, {"meta"})
+            self.assertEqual(partial.execute("SELECT value FROM meta WHERE key='policy'").fetchone()[0],
+                             "old-fingerprint")
+
     def test_default_permanent_ban_is_disabled(self):
         for i in range(7):
             self.engine.accept(self.sample("e" + str(i)))

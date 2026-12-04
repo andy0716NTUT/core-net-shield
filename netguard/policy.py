@@ -227,7 +227,7 @@ class Engine:
                 raise capacity from exc
             raise
 
-    def ingest(self, source: Path):
+    def ingest(self, source: Path, *, drain_from: Path | None = None):
         if source.is_symlink():
             raise PolicyError("alert symlink refused")
         stream = str(source.resolve())
@@ -240,6 +240,27 @@ class Engine:
             if old and not changed:
                 anchor = handle.read(old["anchor_length"])
                 changed = hashlib.sha256(anchor).hexdigest() != old["anchor_hash"]
+            drained = False
+            drain_block = b""
+            if drain_from is not None:
+                if drain_from.is_symlink() or drain_from.resolve() == source.resolve():
+                    raise PolicyError("rotation drain source must be a distinct regular file")
+                if not old or not changed:
+                    raise PolicyError("rotation drain requires a changed stream with a saved cursor")
+                with drain_from.open("rb") as prior:
+                    prior_stat = __import__("os").fstat(prior.fileno())
+                    prior_identity = str(prior_stat.st_dev) + ":" + str(prior_stat.st_ino)
+                    if prior_identity != old["identity"]:
+                        raise PolicyError("rotation drain inode does not match saved cursor")
+                    if prior_stat.st_size < old["offset"]:
+                        raise PolicyError("rotation drain file is shorter than saved cursor")
+                    prior.seek(old["offset"])
+                    drain_block = prior.read(MAX_BATCH)
+                    if prior.read(1):
+                        raise PolicyError("rotation drain tail exceeds bounded batch")
+                if drain_block and not drain_block.endswith(b"\n"):
+                    raise PolicyError("rotation drain has unterminated alert; checkpoint retained")
+                drained = True
             if changed:
                 offset, generation = 0, uuid.uuid4().hex
             handle.seek(offset)
@@ -253,20 +274,29 @@ class Engine:
             try:
                 with self.db:
                     if changed:
-                        self.audit("rotation", None, "GAP_POSSIBLE", "prior inode/truncated tail not claimed drained")
-                    cursor = offset
-                    for line in block[:complete].splitlines(keepends=True):
-                        legacy_id = "legacy:" + generation + ":" + str(cursor)
-                        try:
-                            if len(line) > MAX_LINE:
-                                raise PolicyError("event exceeds line limit")
-                            item = parse_line(line, legacy_id)
-                        except PolicyError as exc:
-                            rejected += 1
-                            self.audit("reject", None, "INVALID", str(exc))
-                        else:
-                            accepted += int(self._accept(item))
-                        cursor += len(line)
+                        self.audit("rotation", None, "DRAINED_OLD_INODE" if drained else "GAP_POSSIBLE",
+                                   "saved inode tail drained before new stream" if drained else
+                                   "prior inode/truncated tail not claimed drained")
+
+                    def accept_lines(data, start, line_generation):
+                        nonlocal accepted, rejected
+                        cursor = start
+                        for line in data.splitlines(keepends=True):
+                            legacy_id = "legacy:" + line_generation + ":" + str(cursor)
+                            try:
+                                if len(line) > MAX_LINE:
+                                    raise PolicyError("event exceeds line limit")
+                                item = parse_line(line, legacy_id)
+                            except PolicyError as exc:
+                                rejected += 1
+                                self.audit("reject", None, "INVALID", str(exc))
+                            else:
+                                accepted += int(self._accept(item))
+                            cursor += len(line)
+
+                    if drained and drain_block:
+                        accept_lines(drain_block, old["offset"], old["generation"])
+                    accept_lines(block[:complete], offset, generation)
                     new_offset = offset + complete
                     handle.seek(0)
                     anchor_length = min(new_offset, 256)
@@ -280,7 +310,8 @@ class Engine:
                 raise
             # Cursor and desired actions commit atomically before external I/O.
             return {"accepted": accepted, "rejected": rejected, "offset": new_offset,
-                    "rotation_gap_possible": changed}
+                    "rotation_gap_possible": changed and not drained,
+                    "rotation_tail_drained": drained}
 
     def expire(self):
         with self.db:

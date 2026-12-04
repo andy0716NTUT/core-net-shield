@@ -44,6 +44,8 @@ def main(argv=None):
     commands.add_parser("status")
     ingest = commands.add_parser("ingest")
     ingest.add_argument("--alerts", type=Path, required=True)
+    ingest.add_argument("--drain-from", type=Path,
+                        help="explicit rotated predecessor; must match the saved inode before processing the new stream")
     commands.add_parser("reconcile")
     commands.add_parser("expire")
     unban = commands.add_parser("unban")
@@ -104,7 +106,7 @@ def main(argv=None):
             engine = Engine(args.state_dir / "policy.sqlite3", policy, Iptables(policy) if args.apply else None)
             outcome = {}
             if args.command == "ingest":
-                outcome["ingestion"] = engine.ingest(args.alerts)
+                outcome["ingestion"] = engine.ingest(args.alerts, drain_from=args.drain_from)
             elif args.command == "expire":
                 engine.expire()
             elif args.command == "unban":

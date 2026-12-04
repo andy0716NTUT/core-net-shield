@@ -189,6 +189,33 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(outcome["accepted"], 0)
         self.assertEqual(self.row()["count"], 1)
 
+    def test_rotation_drains_matching_old_inode_before_new_stream(self):
+        old_line = '[2026-12-03 12:00:00] [ALERT] PORT SCAN src=198.51.100.1 port_count=20 ports=1,2,3\n'
+        tail_line = '[2026-12-03 12:00:01] [ALERT] PORT SCAN src=198.51.100.2 port_count=20 ports=1,2,3\n'
+        self.alerts.write_text(old_line, encoding="utf-8")
+        self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 1)
+        rotated = self.root / "alerts.jsonl.1"
+        self.alerts.rename(rotated)
+        with rotated.open("a", encoding="utf-8") as handle:
+            handle.write(tail_line)
+        self.alerts.write_text('[2026-12-03 12:00:02] [ALERT] PORT SCAN src=198.51.100.3 port_count=20 ports=1,2,3\n', encoding="utf-8")
+        result = self.engine.ingest(self.alerts, drain_from=rotated)
+        self.assertTrue(result["rotation_tail_drained"])
+        self.assertFalse(result["rotation_gap_possible"])
+        self.assertEqual(result["accepted"], 2)
+        self.assertEqual(self.engine.status()["event_count"], 3)
+
+    def test_rotation_drain_rejects_a_substituted_inode_without_advancing_cursor(self):
+        self.write(self.sample())
+        self.engine.ingest(self.alerts)
+        self.alerts.rename(self.root / "alerts.jsonl.1")
+        self.alerts.write_text(json.dumps(self.sample("new")) + "\n", encoding="utf-8")
+        substitute = self.root / "not-the-old-inode.jsonl"
+        substitute.write_text(json.dumps(self.sample("substitute")) + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(PolicyError, "inode does not match"):
+            self.engine.ingest(self.alerts, drain_from=substitute)
+        self.assertEqual(self.engine.status()["event_count"], 1)
+
     def test_copytruncate_detected_by_anchor(self):
         self.write(self.sample())
         self.engine.ingest(self.alerts)

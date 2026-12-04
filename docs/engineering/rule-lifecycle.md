@@ -48,7 +48,13 @@ producer runtime 仍待簽章後驗收，不能當作已收到 live event。
 
 舊警報沒有 event_id 時，以 stream generation + byte position 兼容；不能推論
 跨 inode 複製的舊行就是重複事件。偵測 rename／縮短／prefix 改變會建立新
-generation 並記錄 GAP_POSSIBLE；尚未 drain 的舊 inode 尾端可能遺失。
+generation 並記錄 GAP_POSSIBLE；尚未 drain 的舊 inode 尾端可能遺失。若輪替
+程式保留舊檔，呼叫端可明確傳入 `ingest --drain-from <rotated-file>`：engine 只在
+該檔 inode 精確等於持久 cursor 的前一 inode 時，先在同一 SQLite transaction
+排空已 checkpoint 後的完整尾端、再處理新 stream，並記錄 DRAINED_OLD_INODE。
+inode 不符、尾端超過 256 KiB 或最後一行不完整會拒絕，cursor 不前進；不猜測
+`*.1` 檔名、不自動掃描目錄。這降低已保留 inode 的 rename rotation gap，並不涵蓋
+copytruncate、被覆寫的舊檔、超限尾端或 crash 前未保留 rotated path。
 copytruncate 同前綴且尺寸未縮小的改寫／讀取中變更不保證全部辨識。
 不宣稱 rotation event loss=0。最後一行未完成不推進，超長未結束行停止檢查。
 

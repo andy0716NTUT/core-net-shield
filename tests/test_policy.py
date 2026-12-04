@@ -372,6 +372,25 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(partial.execute("SELECT value FROM meta WHERE key='policy'").fetchone()[0],
                              "old-fingerprint")
 
+    def test_complete_table_name_lookalike_is_refused_without_schema_repair(self):
+        path = self.root / "lookalike.sqlite3"
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.executescript("""
+                CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE events (id TEXT PRIMARY KEY, payload TEXT NOT NULL, at INTEGER NOT NULL, decision TEXT NOT NULL);
+                CREATE TABLE bans (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, desired INTEGER NOT NULL, applied INTEGER NOT NULL,
+                    status TEXT NOT NULL, expires INTEGER, permanent INTEGER NOT NULL, reason TEXT NOT NULL, error TEXT);
+                CREATE TABLE audit (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, action TEXT NOT NULL, ip TEXT, outcome TEXT NOT NULL, detail TEXT NOT NULL);
+                CREATE TABLE cursors (stream TEXT PRIMARY KEY, identity TEXT NOT NULL, offset INTEGER NOT NULL, generation TEXT NOT NULL,
+                    anchor_length INTEGER NOT NULL);
+            """)
+            db.execute("INSERT INTO meta VALUES ('sentinel', 'preserve')")
+            db.commit()
+        before = path.read_bytes()
+        with self.assertRaisesRegex(PolicyError, "unreviewed schema"):
+            Engine(path, Policy())
+        self.assertEqual(path.read_bytes(), before)
+
     def test_default_permanent_ban_is_disabled(self):
         for i in range(7):
             self.engine.accept(self.sample("e" + str(i)))
@@ -474,6 +493,26 @@ class ConfigurationAndCLITests(unittest.TestCase):
                 self.assertEqual(main(common + ["status"]), 0)
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main(common + ["--apply", "reconcile"]), 2)
+
+    def test_readonly_status_rejects_policy_mismatch_without_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            directory = base / "state"
+            alerts = base / "alerts.jsonl"
+            alerts.write_text(json.dumps(event("e", "198.51.100.1", "port_activity")) + "\n")
+            common = ["--config", str(config), "--state-dir", str(directory)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(common + ["ingest", "--alerts", str(alerts)]), 0)
+            database = directory / "policy.sqlite3"
+            before = database.read_bytes()
+            config.write_text('{"mode":"detect_only","block_seconds":60}')
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(common + ["status"]), 2)
+            self.assertIn("does not match", stderr.getvalue())
+            self.assertEqual(database.read_bytes(), before)
 
     def test_real_process_policy_lock_skips_without_creating_db(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -17,6 +17,13 @@ MAX_LINE = 8192
 MAX_BANS = 1024
 MAX_AUDIT = 4096
 STATE_TABLES = frozenset({"meta", "events", "bans", "audit", "cursors"})
+STATE_COLUMNS = {
+    "meta": ("key", "value"),
+    "events": ("id", "payload", "at", "decision"),
+    "bans": ("ip", "count", "desired", "applied", "status", "expires", "permanent", "reason", "error"),
+    "audit": ("id", "at", "action", "ip", "outcome", "detail"),
+    "cursors": ("stream", "identity", "offset", "generation", "anchor_length", "anchor_hash"),
+}
 
 
 class PolicyError(Exception):
@@ -28,6 +35,41 @@ def state_capacity_error(exc):
     if "database or disk is full" in str(exc).lower():
         return PolicyError("policy state capacity reached; input checkpoint not advanced")
     return None
+
+
+def validate_v2_schema(db):
+    """Reject a state lookalike before either writer or status reader trusts it."""
+    tables = {row[0] for row in db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+    )}
+    if tables != STATE_TABLES:
+        raise PolicyError("existing policy database has an unreviewed schema; state migration required")
+    for table, expected in STATE_COLUMNS.items():
+        columns = tuple(row[1] for row in db.execute("PRAGMA table_info(" + table + ")"))
+        if columns != expected:
+            raise PolicyError("existing policy database has an unreviewed schema; state migration required")
+
+
+def readonly_status(db, policy):
+    """Return a deliberately local SQLite view, never a live-firewall claim."""
+    validate_v2_schema(db)
+    meta = dict(db.execute("SELECT key,value FROM meta"))
+    if meta.get("policy") != policy.fingerprint() or meta.get("mode") != policy.mode:
+        raise PolicyError("policy state does not match the requested configuration; state migration required")
+    pruned = meta.get("audit_pruned_count", "0")
+    try:
+        pruned_count = int(pruned)
+    except ValueError as exc:
+        raise PolicyError("policy state audit metadata is invalid") from exc
+    if pruned_count < 0:
+        raise PolicyError("policy state audit metadata is invalid")
+    return {"mode": policy.mode, "status": "READ_ONLY_STATE_NOT_LIVE_FIREWALL",
+            "state_schema": "COMPLETE_V2_SCHEMA_MATCHES_CONFIG",
+            "event_count": db.execute("SELECT count(*) FROM events").fetchone()[0],
+            "bans": [dict(row) for row in db.execute("SELECT * FROM bans ORDER BY ip")],
+            "audit_count": db.execute("SELECT count(*) FROM audit").fetchone()[0],
+            "audit_retention": {"retained_limit": MAX_AUDIT, "pruned_count": pruned_count,
+                                "pruned_hash": meta.get("audit_pruned_hash")}}
 
 
 def strict_json(text):
@@ -150,8 +192,8 @@ class Engine:
         # A pre-existing database is evidence, not an invitation to infer a
         # migration.  In particular, old violations/state databases must not
         # acquire partial V2 tables merely because their path was selected.
-        if tables and tables != STATE_TABLES:
-            raise PolicyError("existing policy database has an unreviewed schema; state migration required")
+        if tables:
+            validate_v2_schema(self.db)
         self.db.executescript('''
           CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT NOT NULL, at INTEGER NOT NULL, decision TEXT NOT NULL);

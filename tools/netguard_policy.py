@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from netguard.policy import Engine, Policy, PolicyError, ipv4, strict_json
+from netguard.policy import Engine, Policy, PolicyError, ipv4, readonly_status, strict_json
 from netguard.firewall import Iptables
 from tools.engineering_lock import acquire, BusyError
 
@@ -65,10 +65,7 @@ def main(argv=None):
                     raise PolicyError("database symlink refused")
                 with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
                     db.row_factory = sqlite3.Row
-                    mode = db.execute("SELECT value FROM meta WHERE key='mode'").fetchone()[0]
-                    print(json.dumps({"mode": mode, "status": "READ_ONLY_STATE_NOT_LIVE_FIREWALL",
-                        "event_count": db.execute("SELECT count(*) FROM events").fetchone()[0],
-                        "bans": [dict(row) for row in db.execute("SELECT * FROM bans ORDER BY ip")]}))
+                    print(json.dumps(readonly_status(db, policy)))
             return 0
         if (policy.mode == "enforce") != args.apply:
             raise PolicyError("mode=enforce and --apply must both be explicit; use separate detect-only state")

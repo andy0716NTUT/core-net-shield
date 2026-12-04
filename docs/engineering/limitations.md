@@ -31,7 +31,10 @@
   copytruncate、替換／未保留舊 inode、超限或未完成尾端仍不宣稱無遺失。新 Kernel
   ID 與 JSONL ledger 已有 parser 測試，producer runtime 仍待簽章後驗收。
 - SQLite engine 現可拒絕未知或不完整 state schema 且不改寫它，但尚沒有 legacy
-  schema converter、經人工審核的 migration procedure 或 live migration acceptance。
+  schema converter 或 live migration acceptance。經人工審核的備份／盤點／rollback
+  procedure 已記於 `docs/engineering/policy-state-migration.md`；它只允許保留舊證據後
+  從新 detect-only V2 state 開始，不把 legacy state 或 untagged firewall rules 當作
+  可自動匯入資料。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

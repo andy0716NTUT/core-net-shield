@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain and legacy-state schema refusal; live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal and reviewed no-conversion migration procedure; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-04T17:42:42.8751960+08:00",
+  "updated_at": "2026-12-04T22:43:35.6903929+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8",
@@ -41,7 +41,7 @@
   "next": [
     "Do not rerun valid tests without changed source/failure evidence",
     "Prepare/verify an authorized no-egress isolated real-iptables compatibility test; if unavailable keep DEFERRED, never modify host/global/Azure rules to force it",
-    "Prepare reviewed legacy-state migration procedure; unknown or partial SQLite schemas now fail closed without mutation, while copytruncate/unretained tails and quota recovery remain manual",
+    "Legacy-state migration procedure now requires backup, read-only inventory and a reviewed decision; no converter exists, while copytruncate/unretained tails and quota recovery remain manual",
     "Prepare controlled live rollout and rollback only after real adapter validation; do not enable cron on mock evidence",
     "TS1 operator-only: validate Azure pre-boot MokManager console before any key generation/import/reboot; do not repeat unchanged inventories",
     "Continue readonly management/dashboard and deployment documentation without fabricating runtime results"

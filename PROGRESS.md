@@ -4,6 +4,18 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：legacy policy state 人工遷移程序
+
+- 新增 `docs/engineering/policy-state-migration.md`，將 schema／fingerprint refusal
+  接到可審核的 private backup、read-only inventory、decision matrix 與 rollback
+  程序。未知、partial 或 legacy SQLite schema 不是可被刪表繞過的錯誤。
+- 現有唯一受支援結果是保留舊證據、另建 empty V2 **detect-only** state；不搬移
+  legacy event ID、count、offset、推定 ban 或 untagged INPUT rule。任何 converter
+  都仍是未實作的獨立工程項目，必須寫新 DB 並有 offline fault-injection evidence。
+- 本輪是文件化的安全操作邊界，沒有 SQLite conversion、iptables、Azure、cron、
+  module loading、runtime detection 或 packet blocking 實驗；有效 schema-refusal
+  evidence 仍是 Windows immutable run `20261204T094225Z-20786d0e39a5`。
+
 ## 本輪：既有／legacy SQLite state 遷移防護
 
 - policy engine 現在會在 schema 寫入前盤點既有 SQLite user tables。只接受完整、

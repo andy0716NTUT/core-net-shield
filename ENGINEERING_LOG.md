@@ -292,3 +292,33 @@ Windows sandbox 中 Get-Process 未能列出 holder PID；改以仍存活的工�
 `origin/codex/netguard-engineering-v2` 一致。公開 artifact heuristic scan、JSON
 parse、staged diff check 均 PASS；raw/private evidence、host inventory 與 key material
 未加入 Git。未修改 main、未 force push 或 merge。
+
+## 2026-12-04：Legacy policy state 人工遷移程序
+
+【本次目標】把既有 schema refusal 轉為可審核、可回復的操作決策，並避免以 ad-hoc SQL 或歷史 IP
+推定繞過 policy engine 的防護。
+
+【實際完成工作】新增 `docs/engineering/policy-state-migration.md`，規定 private backup/hash、
+read-only SQLite schema/integrity inventory、firewall ownership inventory、明確 decision matrix 與
+stop conditions。唯一目前支援的結果是保留舊 evidence 後用新 path 建立 empty V2 detect-only state；
+legacy DB、flat file、offset、count、推定 active ban 和 untagged INPUT rule 均不自動匯入或刪除。
+
+【技術決策及理由】V2 ledger、cursor、desired state 與 firewall verified presence 沒有可由 legacy
+資料可靠推導的同義欄位。保留 source DB 不變、要求新 destination，避免捏造 dedup history 或將舊
+log 視為新的 enforcement authorization。若日後需要 converter，它須為獨立、write-new-DB、dry-run
+及 offline fault-injection 驗收的工程項目，不能直接修改 production state。
+
+【安全及可靠性改善】文件要求 busy/corrupt/symlink/incomplete inventory 一律 STOP；不以 DB snapshot
+宣稱 firewall 現況，亦不接管未標記 INPUT rules。rollback 只停止 V2 processing 並保留兩份 evidence，
+沒有提供 firewall flush 或 legacy operational restore 指令。
+
+【測試與驗收證據】本輪不重跑無變動 source 的測試。依據既有 immutable Windows run
+`20261204T094225Z-20786d0e39a5`（52 PASS、1 POSIX skip）中 legacy `violations` 與 partial V2
+schema refusal/no-mutation cases；此為 SQLite/mock evidence，不是 converter、production backup、
+real iptables 或 packet blocking acceptance。
+
+【已知問題及限制】沒有 schema converter、live migration acceptance 或 isolated firewall adapter
+evidence。TS1 pre-boot MOK 操作仍 operator-only；不重複不變的 trust inventory。
+
+【下一步】繼續準備 authorized no-egress real-iptables compatibility validation；環境未具備即維持
+DEFERRED，並轉向 readonly management/dashboard 與 deployment documentation。

@@ -97,6 +97,9 @@ policy fingerprint 綁 DB；mode／策略變更需 reviewed migration，沒有�
 migration。若指定的 SQLite 檔已含未知、legacy 或不完整 V2 table schema，engine 在
 建立 V2 tables 前就拒絕，且不變更該檔；這避免誤把舊 state 變成部分 V2 schema。
 舊 violations.db／block.log／offset 及未標記 INPUT rules **不自動匯入或刪除**。
+人工審核的備份、盤點、決策與 rollback 邊界見
+`docs/engineering/policy-state-migration.md`；目前唯一受支援的遷移結果是從保留的
+舊證據另起全新 V2 detect-only state，不含 legacy event／rule 的推定移轉。
 沒有 live installer／cron rollout；目前不要在 VM 啟用 apply。
 
 ## 可重現的安全操作（全部合成資料，沒有防火牆操作）

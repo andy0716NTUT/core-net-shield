@@ -322,3 +322,11 @@ evidence。TS1 pre-boot MOK 操作仍 operator-only；不重複不變的 trust i
 
 【下一步】繼續準備 authorized no-egress real-iptables compatibility validation；環境未具備即維持
 DEFERRED，並轉向 readonly management/dashboard 與 deployment documentation。
+
+### Legacy migration procedure Git checkpoint（2026-12-04T22:45:08.7327531+08:00）
+
+工程文件 commit `5285674b5781f6177f098f9bf327a4ca1fd4b681` 已 push，並以
+`git ls-remote` 讀回 `origin/codex/netguard-engineering-v2` 相同 SHA。JSON parse、
+diff check 與 115 個 publishable files 的 heuristic public-artifact scan PASS；這不是
+秘密安全保證。未加入 raw/private backup、host inventory、management addresses 或 key material；
+沒有 main push、force push 或 merge。

@@ -3,10 +3,10 @@
   "status": "ACTIVE",
   "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal and reviewed no-conversion migration procedure; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-04T22:43:35.6903929+08:00",
+  "updated_at": "2026-12-04T22:45:08.7327531+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8",
+  "last_completed_commit": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -118,10 +118,10 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8",
+    "engineering_commit": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8",
-    "checkpoint_note": "Unreviewed/partial SQLite schema refusal engineering commit pushed and read back; this documentation checkpoint follows synchronization."
+    "remote_sha_verified": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
+    "checkpoint_note": "Reviewed preserve-and-start-fresh migration procedure commit pushed and read back; this documentation checkpoint follows synchronization."
   },
   "trusted_signing": {
     "work_item": "TS1",

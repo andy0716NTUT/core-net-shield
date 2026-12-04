@@ -123,3 +123,7 @@ loss=0 證據。
 State-schema refusal engineering commit `d6ab0785e246ce5c6ee383aedc66f9ebe189e7b8` 已 push，
 並以 `ls-remote` 讀回相同 SHA。範圍為 offline SQLite schema refusal，並非 legacy
 migration conversion 或 live rollout 驗收。
+
+Reviewed migration-procedure commit `5285674b5781f6177f098f9bf327a4ca1fd4b681` 已 push，
+並以 `git ls-remote` 讀回相同 SHA。它定義 preserve-and-start-fresh 的安全邊界，並不
+提供 legacy conversion、真實 firewall migration 或 packet blocking 證據。

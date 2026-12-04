@@ -75,7 +75,10 @@ copytruncate 同前綴且尺寸未縮小的改寫／讀取中變更不保證全�
 
 `active/applied=1` 是**最後查詢確認 own rule 存在**；`inactive/applied=0` 是
 own rule 不存在，不能推論來源一定可通過其他防火牆。`status` 是唯讀 DB snapshot，
-不冒充即時 firewall 狀態；`verified_sources` 包含無需變更但確認成功的來源，
+不冒充即時 firewall 狀態。它先驗證完整 V2 table/column schema 及持久 policy
+fingerprint/mode 與指定 config 一致；lookalike、partial 或不同 policy state 拒絕而不
+修補或初始化。即使顯示 `COMPLETE_V2_SCHEMA_MATCHES_CONFIG`，仍只代表 local SQLite
+state，不代表 firewall 或 blocking；`verified_sources` 包含無需變更但確認成功的來源，
 不能當成新增規則數、packet drop count 或防禦成功數。
 
 ## 設定與最小權限

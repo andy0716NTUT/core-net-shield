@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal and reviewed no-conversion migration procedure; live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity validation; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-04T22:45:08.7327531+08:00",
+  "updated_at": "2026-12-05T03:41:12.6525800+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
+  "last_completed_commit": "21595d7df5ab9292c4d66d07c09d281ef03e53d",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -94,6 +94,7 @@
       "results/processed/20261203T140224Z-cbde4ec682d6/summary.json"
     ],
     "policy_windows": "results/processed/20261204T094225Z-20786d0e39a5/summary.json",
+    "policy_readonly_status": "results/processed/20261204T194101Z-16a09a46ea75/summary.json",
     "policy_schema_refusal_failure": "results/processed/20261204T094159Z-819e24a23afb/summary.json",
     "policy_linux": "results/processed/20261203T150830Z-34fe72c9196e/summary.json",
     "trusted_signing_server": "results/processed/20261203T143936Z-850c59de98be/summary.json",
@@ -118,10 +119,10 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
+    "engineering_commit": "21595d7df5ab9292c4d66d07c09d281ef03e53d",
     "remote_branch": "origin/codex/netguard-engineering-v2",
     "remote_sha_verified": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
-    "checkpoint_note": "Reviewed preserve-and-start-fresh migration procedure commit pushed and read back; this documentation checkpoint follows synchronization."
+    "checkpoint_note": "Readonly status state-identity engineering commit is local pending push/readback; this documentation checkpoint follows synchronization."
   },
   "trusted_signing": {
     "work_item": "TS1",
@@ -147,7 +148,8 @@
     "audit_retention": "4096 bounded audit rows with cumulative prune count/hash; events, cursors and bans are not automatically pruned",
     "sqlite_quota": "actual SQLITE_FULL offline fault injection rolls back failing transaction and preserves committed dedup history; no automatic recovery claim",
     "rotation_tail_drain": "explicit matching predecessor inode drains bounded complete rename tail atomically with new cursor; copytruncate/unretained tail remains unverified",
-    "legacy_state_schema": "unknown or partial existing SQLite schemas are refused before V2 table creation; no automatic legacy conversion or live migration acceptance",
+    "legacy_state_schema": "unknown, partial, or column-incompatible existing SQLite schemas are refused before V2 table creation; no automatic legacy conversion or live migration acceptance",
+    "readonly_status": "requires complete V2 schema and matching persisted policy fingerprint/mode before reporting local SQLite state; never claims live firewall state",
     "kernel_event_ids": "per-load UUID + sequence; compiled, runtime not loaded",
     "real_iptables_status": "DEFERRED, no live firewall mutation this run",
     "legacy_rules_migrated": false,

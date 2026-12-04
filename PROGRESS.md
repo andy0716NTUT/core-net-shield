@@ -4,6 +4,17 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：唯讀 policy status state identity 防護
+
+- `status` 現在先驗證完整 V2 table/column schema、`meta` policy fingerprint 與 mode
+  是否吻合指定 config，才輸出 SQLite summary；lookalike/partial state 或不同 policy
+  一律清楚拒絕且不修補、初始化或改寫資料庫。
+- 輸出仍明示 `READ_ONLY_STATE_NOT_LIVE_FIREWALL`，不把 ledger、desired/applied rows
+  或任何 local state 說成目前防火牆、封包阻擋或 dashboard runtime health。
+- Windows immutable run `20261204T194101Z-16a09a46ea75`：55 tests＝54 PASS＋1
+  POSIX skip，涵蓋 complete-name/malformed-column lookalike 的 byte preservation 與
+  status config mismatch refusal。範圍僅 SQLite/mock firewall/readonly probe。
+
 ## 本輪：legacy policy state 人工遷移程序
 
 - 新增 `docs/engineering/policy-state-migration.md`，將 schema／fingerprint refusal

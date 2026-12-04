@@ -24,6 +24,8 @@ Hook 一律回傳 `NF_ACCEPT`；偵測、事件寫入、規則建立與實際阻
 啟用前後性能與模組生命周期驗收仍為 BLOCKED／DEFERRED。
 V2 規則交易、事件去重、失敗復原、專用 chain 與管理來源保護已有離線／mock
 驗證；真實 iptables 相容性及 rollout 仍未驗收，未安裝 cron 或啟動自動封鎖。
+`status` 只讀取已核對 schema/config identity 的本機 SQLite state，明示不等於即時
+firewall 或實際封鎖狀態。
 
 Trusted Signing 已另列 TS1：官方機制與兩台 UEFI/shim/MOK/keyrings 唯讀盤點
 完成，一次性人工 SOP 已備妥。沒有建立 signing key、註冊 MOK、重開機或改 Portal。

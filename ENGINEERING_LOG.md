@@ -1,5 +1,32 @@
 # NetGuard Engineering Log
 
+## 2026-12-05：唯讀 policy state status 信任邊界
+
+【本次目標】讓管理用 `status` 不會把同名不相容 schema 或其他 policy 的 SQLite
+state 顯示為可採信 V2 摘要。
+
+【實際完成工作】共用 schema validator 會檢查完整 V2 table set 及精確 column 順序；
+writer 在任何 DDL 前、readonly status 在任何 summary query 前都使用它。status 也核對
+持久 fingerprint/mode 與被指定 config，回報 schema/config mismatch 而不是嘗試 repair。
+正常 summary 增列 audit retention 與 `COMPLETE_V2_SCHEMA_MATCHES_CONFIG`，並保留
+`READ_ONLY_STATE_NOT_LIVE_FIREWALL` 邊界。
+
+【技術決策及理由】table 名稱相同不足以證明 state schema 可安全理解；readonly
+inspection 不能被當成 migration 或修復授權。資料庫 URI 維持 read-only，拒絕路徑不
+初始化 schema、不寫 metadata、不操作 firewall。
+
+【測試與驗收證據】不可覆寫 Windows run `20261204T194101Z-16a09a46ea75` PASS：55 tests，
+54 PASS、1 POSIX skip。新增 malformed complete-name lookalike 的 byte preservation 及
+config fingerprint mismatch refusal。這是 SQLite/mock-firewall/readonly evidence，不是
+real iptables、runtime detection、live dashboard 或 packet blocking。
+
+【已知問題及限制】完整 Web/dashboard、authenticated remote health、real adapter
+validation、deployment permissions 與 controlled rollout 仍未完成；SQLite state 不能
+取代防火牆 snapshot。
+
+【下一步】維持 isolated real-iptables validation DEFERRED；繼續 deployment/read-only
+management documentation，且不因本輪 status inspection 啟用 cron 或 enforcement。
+
 ## 2026-12-04：拒絕未審核的 SQLite state migration
 
 【本次目標】確保選到舊 SQLite state path 時不會因 V2 engine 初始化而留下部分 schema 或變更舊證據。

@@ -22,8 +22,10 @@
   不代表封包通過後續防火牆；proc mirror 不代表 iptables 已生效。
 - Kernel 編譯的 BTF 因缺少 vmlinux/pahole 被略過；模組 .ko 已建立，
   警告留存。這不代表動態核心分析或模組載入已成功。
-- V2 CLI 及交易式規則 engine 已實作；舊高風險 shell 命令部分退休，
-  live installer、完整卸載、UI/Dashboard、最終書審報告尚未完成。
+- V2 CLI 及交易式規則 engine 已實作；`status` 只會在完整 V2 schema 與 requested
+  config fingerprint/mode 一致時讀取 local SQLite，並明示非 live firewall；它不是
+  dashboard、authenticated health service 或 packet-blocking evidence。舊高風險 shell
+  命令部分退休，live installer、完整卸載、UI/Dashboard、最終書審報告尚未完成。
 - TS1 官方機制／唯讀信任盤點及人工 SOP 完成，但 MokManager 的 Azure
   開機前控制台實際可操作性未驗證；不自動建立／匯入 signing key 或重開機。
 - 舊無 event_id 的歷史 log 跨 inode replay 不能保證語意去重。若呼叫端保留並明確

@@ -3,7 +3,7 @@
   "status": "ACTIVE",
   "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity validation; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-05T03:41:12.6525800+08:00",
+  "updated_at": "2026-12-05T03:45:00+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "21595d7df5ab9292c4d66d07c09d281ef03e53d",
@@ -121,8 +121,8 @@
     "status": "PASS",
     "engineering_commit": "21595d7df5ab9292c4d66d07c09d281ef03e53d",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "5285674b5781f6177f098f9bf327a4ca1fd4b681",
-    "checkpoint_note": "Readonly status state-identity engineering commit is local pending push/readback; this documentation checkpoint follows synchronization."
+    "remote_sha_verified": "50c8203c08ff7971c2e9e65c8b7e5eb617c60f75",
+    "checkpoint_note": "Readonly status state-identity engineering commit and documentation checkpoint pushed and read back."
   },
   "trusted_signing": {
     "work_item": "TS1",

@@ -14,6 +14,9 @@
 - Windows immutable run `20261204T194101Z-16a09a46ea75`：55 tests＝54 PASS＋1
   POSIX skip，涵蓋 complete-name/malformed-column lookalike 的 byte preservation 與
   status config mismatch refusal。範圍僅 SQLite/mock firewall/readonly probe。
+- 工程 commit `21595d7df5ab9292c4d66d07c09d281ef03e53d` 與文件 checkpoint
+  `50c8203c08ff7971c2e9e65c8b7e5eb617c60f75` 已 push 至
+  `origin/codex/netguard-engineering-v2`，並以 `git ls-remote` 讀回 checkpoint SHA。
 
 ## 本輪：legacy policy state 人工遷移程序
 

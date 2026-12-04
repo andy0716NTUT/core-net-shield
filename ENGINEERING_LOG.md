@@ -20,6 +20,10 @@ inspection 不能被當成 migration 或修復授權。資料庫 URI 維持 read
 config fingerprint mismatch refusal。這是 SQLite/mock-firewall/readonly evidence，不是
 real iptables、runtime detection、live dashboard 或 packet blocking。
 
+【Git 同步】工程 commit `21595d7df5ab9292c4d66d07c09d281ef03e53d` 與文件 checkpoint
+`50c8203c08ff7971c2e9e65c8b7e5eb617c60f75` 已 push 至
+`origin/codex/netguard-engineering-v2`；`git ls-remote` 讀回 checkpoint SHA 一致。
+
 【已知問題及限制】完整 Web/dashboard、authenticated remote health、real adapter
 validation、deployment permissions 與 controlled rollout 仍未完成；SQLite state 不能
 取代防火牆 snapshot。

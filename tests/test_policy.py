@@ -514,6 +514,30 @@ class ConfigurationAndCLITests(unittest.TestCase):
             self.assertIn("does not match", stderr.getvalue())
             self.assertEqual(database.read_bytes(), before)
 
+    def test_readonly_status_refuses_state_directory_symlink_without_opening_target(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            target = base / "target-state"
+            alerts = base / "alerts.jsonl"
+            alerts.write_text(json.dumps(event("e", "198.51.100.1", "port_activity")) + "\n")
+            common = ["--config", str(config), "--state-dir", str(target)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(common + ["ingest", "--alerts", str(alerts)]), 0)
+            database = target / "policy.sqlite3"
+            before = database.read_bytes()
+            linked = base / "linked-state"
+            try:
+                linked.symlink_to(target, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest("directory symlinks unavailable: " + str(exc))
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(linked), "status"]), 2)
+            self.assertIn("state directory symlink refused", stderr.getvalue())
+            self.assertEqual(database.read_bytes(), before)
+
     def test_real_process_policy_lock_skips_without_creating_db(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

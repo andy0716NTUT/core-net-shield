@@ -10,7 +10,7 @@ live firewall、Kernel module、封包阻擋、服務健康或 Dashboard 驗收�
 iptables。下列任一情況都應停止並保留錯誤輸出，而不是改檔案來讓狀態可讀：
 
 - state 未初始化（`NOT_INITIALIZED`）；
-- database 是 symbolic link；
+- state directory 或 database 是 symbolic link；
 - state 的 user tables、欄位或順序不等於完整 V2 schema；
 - persisted policy fingerprint/mode 與指定 config 不符；
 - SQLite 無法 read-only 開啟或查詢。

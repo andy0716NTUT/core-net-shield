@@ -57,6 +57,11 @@ def main(argv=None):
     try:
         policy = Policy.parse(strict_json(args.config.read_text(encoding="utf-8")))
         if args.command == "status":
+            # This is a trust boundary even though status only opens SQLite in
+            # read-only mode.  Do not let a caller silently redirect the
+            # requested state location through a directory link.
+            if args.state_dir.is_symlink():
+                raise PolicyError("state directory symlink refused")
             database = args.state_dir / "policy.sqlite3"
             if not database.exists():
                 print(json.dumps({"status": "NOT_INITIALIZED", "mode": policy.mode}))

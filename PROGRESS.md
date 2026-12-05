@@ -4,6 +4,20 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：唯讀 state ancestor-path identity 防護
+
+- `netguard_policy status` 不再只檢查最後一層 state directory：指定路徑本身及每個
+  既有父目錄都不得是 symbolic link，避免 `linked-parent/state` 仍靜默導向另一份
+  SQLite state。state path 必須是 directory；既有 database 必須是一般檔，否則在
+  SQLite open 前明確拒絕。拒絕不建立 lock/state、不修補資料庫也不呼叫 iptables。
+- Windows immutable run `20261205T103950Z-29782d4deb5c`：58 tests＝55 PASS＋3
+  platform skips；新增 symlinked ancestor 與 non-directory state regression，並驗證
+  target DB／輸入檔 bytes 不變。範圍僅 SQLite/mock-firewall/readonly probe，不是
+  real iptables、runtime detection 或 packet blocking。
+- 工程 commit `91bf670f66ab871c45a9959f2ce3f833ed4ac193` 已建立；本輪完成文件
+  checkpoint 與專用分支 push/readback 前，不宣稱遠端同步完成。沒有 Azure／SSH、
+  module loading、firewall、cron 或 policy mutation。
+
 ## 本輪：唯讀 state directory symbolic-link trust boundary
 
 - `netguard_policy status` 現在在查詢任何 SQLite path 前拒絕 symbolic-link state

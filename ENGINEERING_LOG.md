@@ -1,5 +1,44 @@
 # NetGuard Engineering Log
 
+## 2026-12-05：唯讀 state ancestor-path identity 防護
+
+【本次目標】補足 `status` 的 filesystem trust boundary，避免直接 state directory
+不是 symbolic link 但其父目錄為 link 時，查詢仍被透明導向不在 operator 指定位置的 state。
+
+【實際完成工作】新增 readonly path validator：檢查 state directory 與全部既有父路徑
+均非 symbolic link，且 state root 為 directory、既有 `policy.sqlite3` 為一般檔；在
+任何 SQLite open 前拒絕。新增 nested-parent link 及 non-directory path regression，兩者
+都確認 target／輸入 bytes 未改變；Runbook 同步停止條件。
+
+【技術決策及理由】僅檢查最後一層 `Path.is_symlink()` 無法辨識 `linked-parent/state`。
+拒絕所有既有 ancestor traversal 能讓指定的本機 state location 成為明確邊界，並避免
+SQLite 被交給 directory、device 等非一般 database path；此 read-only CLI 不具有修復或
+遷移權限。
+
+【系統架構改善】只改變 readonly `status` 的 pre-open identity validation；未變更 policy
+schema、event ledger、firewall adapter、detect-only 預設或 mutation path。
+
+【防禦能力改善】沒有新增偵測或實際封鎖。
+
+【效能量測結果】無 PPS、latency、firewall 或 packet blocking 數據。
+
+【安全及可靠性改善】ancestor link 或非目錄 state refusal 發生於 SQLite open、lock
+建立、schema 修補與 iptables 介入前；測試明確保存 target DB/輸入檔 bytes。
+
+【測試與驗收證據】不可覆寫 Windows run `20261205T103950Z-29782d4deb5c` PASS：58 tests，
+55 PASS、3 platform skips；scope 為 offline SQLite/mock-firewall/readonly probe，不是
+real iptables、runtime detection 或 packet blocking。
+
+【Git Commit】工程 commit `91bf670f66ab871c45a9959f2ce3f833ed4ac193` 已建立；同步
+checkpoint 與 remote readback 將在本輪完成後記錄。
+
+【已知問題及限制】real iptables adapter、deployment permissions、管理連線、rollback、
+dashboard、runtime detection 與實際 blocking 仍未驗收；本修正不宣稱消除檔案系統
+check/open 競爭或驗證 live installation ownership。
+
+【下一步】維持 isolated real-iptables validation DEFERRED；繼續 deployment/read-only
+management work，不因本唯讀 hardening 啟用 cron 或 enforcement。
+
 ## 2026-12-05：唯讀 state directory symbolic-link 拒絕
 
 【本次目標】補足 `status` 唯讀 SQLite trust boundary，避免目錄 symbolic link 將指定

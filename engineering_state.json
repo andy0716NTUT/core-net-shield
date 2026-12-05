@@ -120,10 +120,10 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "d1f68a41498e069c09685d6aef3558826e4d2c0b",
+    "engineering_commit": "9abc00861c7d35c79a725101b46c2c5037859998",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "cea30e73bfc591bd0c24118f5ea8de31ddc32aaa",
-    "checkpoint_note": "Readonly management runbook engineering commit and documentation checkpoint pushed and read back."
+    "remote_sha_verified": "b3b18a8eab7edbacab8f0189899780bd19388527",
+    "checkpoint_note": "Readonly state-directory symlink hardening engineering commit and documentation checkpoint pushed and read back."
   },
   "trusted_signing": {
     "work_item": "TS1",

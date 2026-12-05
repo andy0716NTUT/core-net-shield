@@ -14,8 +14,9 @@
   skips，新增 symlinked state directory refusal 並驗證目標 SQLite bytes 未變。範圍僅
   SQLite/mock-firewall/readonly probe，不是 real iptables、runtime detection 或
   packet blocking。
-- 工程 commit `9abc00861c7d35c79a725101b46c2c5037859998` 已建立；Git push/readback
-  將在本輪 checkpoint 後完成。沒有 Azure／SSH、module loading、firewall、cron 或
+- 工程 commit `9abc00861c7d35c79a725101b46c2c5037859998` 與 checkpoint
+  `b3b18a8eab7edbacab8f0189899780bd19388527` 已 push 至專用分支；`git ls-remote`
+  已讀回 checkpoint SHA 一致。沒有 Azure／SSH、module loading、firewall、cron 或
   policy mutation。
 
 ## 本輪：V2 SQLite state 唯讀管理 Runbook

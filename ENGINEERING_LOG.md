@@ -28,8 +28,9 @@ policy schema、event ledger、firewall adapter 或 detect-only 預設。
 54 PASS、2 skips；scope 為 offline SQLite/mock-firewall/readonly probe，非 real
 iptables、runtime detection 或 packet blocking。
 
-【Git Commit】工程 commit `9abc00861c7d35c79a725101b46c2c5037859998` 已建立；本輪
-checkpoint 與 push/readback 在完成下列紀錄後進行。
+【Git Commit】工程 commit `9abc00861c7d35c79a725101b46c2c5037859998`、checkpoint
+`b3b18a8eab7edbacab8f0189899780bd19388527` 已 push 至
+`origin/codex/netguard-engineering-v2`，`git ls-remote` 讀回 checkpoint SHA 一致。
 
 【已知問題及限制】real iptables adapter、deployment permissions、管理連線、rollback、
 dashboard、runtime detection 與實際 blocking 仍未驗收；此修正不驗證 symbolic links

@@ -1,5 +1,30 @@
 # NetGuard Engineering Log
 
+## 2026-12-05：隔離真實 iptables 驗證規格
+
+【本次目標】在不把 mock acceptance 誤稱為 deployment 的前提下，定義 N4 真實
+iptables adapter 驗證所需的環境閘門、測試分段、rollback 與 evidence boundary。
+
+【實際完成工作】新增 `docs/engineering/isolated-iptables-validation.md`，要求 no-egress
+隔離拓樸、獨立復原通道、backend snapshot 與 owner-controlled input/state。驗收分為
+read-only compatibility、owned-chain lifecycle、management guards、單一 policy intent，
+以及另行授權才可做的低速封閉 endpoint 行為；每段均需獨立 Run ID 與 before/after
+snapshot hashes。
+
+【技術決策及理由】真實 adapter、實際封包行為與 module runtime 是不同宣稱。先把
+chain ownership、query/add/query/delete/query 與 rollback 限縮到 isolated environment，
+避免把現有 Azure host、WSL 或一般管理 SSH 連線當成安全測試平面。
+
+【安全及可靠性改善】文件明定禁止全域 flush、未知 INPUT rule 清理、NSG/security
+changes、flood/scan/exhaustion，並在 backend mismatch、snapshot/query failure、guard
+排序錯誤或管理連線異常時停止。rollback 只處理帶 NetGuard tags 的 own rules。
+
+【測試與驗收證據】本輪未執行實驗、iptables、Azure/SSH、module loading、cron 或
+policy mutation，因此沒有新增 runtime PASS；目前 real adapter 維持 DEFERRED。
+
+【下一步】僅在操作者提供已驗證的 no-egress 隔離環境和額外授權時，依此規格從 A 段
+read-only backend snapshot 開始；否則繼續離線與文件工作。
+
 ## 2026-12-05：唯讀 state ancestor-path identity 防護
 
 【本次目標】補足 `status` 的 filesystem trust boundary，避免直接 state directory

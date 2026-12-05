@@ -4,6 +4,19 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：隔離真實 iptables 驗證規格
+
+- 新增 `docs/engineering/isolated-iptables-validation.md`，把未來 real-adapter
+  驗收限制為先有 no-egress 拓樸、獨立復原通道、backend baseline 與受控路徑證據的
+  隔離環境。文件分開只讀相容性、owned-chain lifecycle、管理 guards、單一 policy
+  intent 及需另行核准的低速 endpoint 行為；沒有環境證據即維持 DEFERRED。
+- 明定禁止在現有 Azure VM／WSL 進行 mutation，禁止全域 firewall flush、未知規則
+  清理、洪泛、掃描或耗盡測試。每個未來 run 需保存 before/after snapshot hashes、
+  backend、config/source/Git hashes 與 owned rollback 結果，並不得把 adapter PASS
+  說成 kernel detection、一般防護或 packet blocking PASS。
+- 本輪只有文件與連結更新；沒有執行測試、Azure／SSH、module loading、iptables、
+  cron 或 policy mutation，故不新增 runtime evidence。
+
 ## 本輪：唯讀 state ancestor-path identity 防護
 
 - `netguard_policy status` 不再只檢查最後一層 state directory：指定路徑本身及每個

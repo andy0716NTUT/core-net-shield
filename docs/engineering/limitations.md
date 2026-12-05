@@ -11,6 +11,9 @@
   到限復原。SQLite hard page quota 的 rollback／restart dedup 有離線證據，
   但不是自動資料回收、filesystem-full 或 live quota recovery。兩台仍未部署
   自動封鎖 cron，不由 mock 推論實際 blocking。
+- **DEFERRED real adapter**：已有隔離 `iptables` 相容性驗證規格，但尚無已驗證
+  no-egress 拓樸、獨立復原通道與 backend baseline evidence；規格不授權在現有
+  Azure VM／WSL 上 mutation，也不以任何 flood、scan 或耗盡測試補足。
 - 固定窗警報有窗邊界盲點；TCP/UDP 共用埠集合；來源 IP 不等於使用者；
   高封包數不等於攻擊。沒有誤判率、真實 detector recall 或阻擋率證據。
 - Source table 仍為線性鎖內查找；256 slots/表；60 秒 lazy reuse。沒有

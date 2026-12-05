@@ -55,6 +55,9 @@ trusted-signing-sop.md，尚未執行註冊／重開機／Portal 變更。
 規則所有權、管理連線 guards 與交易恢復已有 mock 證據；正式 rollout 前還需
 真實 iptables 相容性、路徑權限、管理連線與回退驗收。舊 shell 的危險入口已
 退休，不沿用 root cron／清空狀態方式。禁止全機 iptables flush。
+已審核的隔離真實-adapter 進入條件、分段 scope、停止條件及證據格式見
+[`isolated-iptables-validation.md`](isolated-iptables-validation.md)；它仍是
+DEFERRED，並不授權在現有 Azure VM 或 WSL 套用規則。
 
 在 live rollout 仍 DEFERRED 時，唯一可交接的管理面是 V2 SQLite state 的唯讀
 查詢；操作命令、輸出信任邊界與 refusal handling 見

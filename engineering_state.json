@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity validation; live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity/path validation; live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-05T09:00:00+08:00",
+  "updated_at": "2026-12-05T13:39:31+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "d1f68a41498e069c09685d6aef3558826e4d2c0b",
+  "last_completed_commit": "9abc00861c7d35c79a725101b46c2c5037859998",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -95,7 +95,7 @@
       "results/processed/20261203T140224Z-cbde4ec682d6/summary.json"
     ],
     "policy_windows": "results/processed/20261204T094225Z-20786d0e39a5/summary.json",
-    "policy_readonly_status": "results/processed/20261204T194101Z-16a09a46ea75/summary.json",
+    "policy_readonly_status": "results/processed/20261205T053929Z-43b2968785a5/summary.json",
     "policy_schema_refusal_failure": "results/processed/20261204T094159Z-819e24a23afb/summary.json",
     "policy_linux": "results/processed/20261203T150830Z-34fe72c9196e/summary.json",
     "trusted_signing_server": "results/processed/20261203T143936Z-850c59de98be/summary.json",
@@ -150,7 +150,7 @@
     "sqlite_quota": "actual SQLITE_FULL offline fault injection rolls back failing transaction and preserves committed dedup history; no automatic recovery claim",
     "rotation_tail_drain": "explicit matching predecessor inode drains bounded complete rename tail atomically with new cursor; copytruncate/unretained tail remains unverified",
     "legacy_state_schema": "unknown, partial, or column-incompatible existing SQLite schemas are refused before V2 table creation; no automatic legacy conversion or live migration acceptance",
-    "readonly_status": "requires complete V2 schema and matching persisted policy fingerprint/mode before reporting local SQLite state; never claims live firewall state",
+    "readonly_status": "requires a non-symlink state directory/database, complete V2 schema and matching persisted policy fingerprint/mode before reporting local SQLite state; never claims live firewall state",
     "kernel_event_ids": "per-load UUID + sequence; compiled, runtime not loaded",
     "real_iptables_status": "DEFERRED, no live firewall mutation this run",
     "legacy_rules_migrated": false,

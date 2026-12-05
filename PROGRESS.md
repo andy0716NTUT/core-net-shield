@@ -4,6 +4,20 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：唯讀 state directory symbolic-link trust boundary
+
+- `netguard_policy status` 現在在查詢任何 SQLite path 前拒絕 symbolic-link state
+  directory，避免以 read-only probe 靜默跟隨目錄連結至另一份 policy state；原有
+  database symbolic-link refusal 保留。拒絕時不建立 lock、初始化 state、修補 schema
+  或呼叫 iptables。
+- Windows immutable run `20261205T053929Z-43b2968785a5`：56 tests＝54 PASS＋2
+  skips，新增 symlinked state directory refusal 並驗證目標 SQLite bytes 未變。範圍僅
+  SQLite/mock-firewall/readonly probe，不是 real iptables、runtime detection 或
+  packet blocking。
+- 工程 commit `9abc00861c7d35c79a725101b46c2c5037859998` 已建立；Git push/readback
+  將在本輪 checkpoint 後完成。沒有 Azure／SSH、module loading、firewall、cron 或
+  policy mutation。
+
 ## 本輪：V2 SQLite state 唯讀管理 Runbook
 
 - 新增 `docs/engineering/readonly-management.md`，使目前唯一可安全交接的管理

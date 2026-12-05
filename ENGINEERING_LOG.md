@@ -1,5 +1,43 @@
 # NetGuard Engineering Log
 
+## 2026-12-05：唯讀 state directory symbolic-link 拒絕
+
+【本次目標】補足 `status` 唯讀 SQLite trust boundary，避免目錄 symbolic link 將指定
+state path 導向未預期的 policy state。
+
+【實際完成工作】`tools/netguard_policy.py` 現在在組合 `policy.sqlite3` 前拒絕
+symbolic-link state directory；既有 database-link 拒絕仍保留。新增測試會建立有效的
+目標 state、以 directory link 指向它、確認 CLI 回傳 refusal，且目標 SQLite bytes
+完全不變。readonly runbook 同步列出 directory 與 database link 都是停止條件。
+
+【技術決策及理由】read-only SQLite URI 只限制寫入，不能取代 path identity。若接受
+directory link，operator 指定的 state location 可被透明重導；拒絕可保持 status 的
+local-state 身分主張明確，且不把 inspection 變成 repair 或 migration 權限。
+
+【系統架構改善】唯讀路徑與 mutation path 都拒絕 state-directory links。沒有變更
+policy schema、event ledger、firewall adapter 或 detect-only 預設。
+
+【防禦能力改善】沒有新增偵測或實際封鎖。
+
+【效能量測結果】無 PPS、latency、firewall 或 packet blocking 數據。
+
+【安全及可靠性改善】refusal 發生在任何 SQLite open、lock 建立或 iptables 介入前；
+目標 DB byte-preservation regression 防止將 read-only status 誤解為安全的 link traversal。
+
+【測試與驗收證據】不可覆寫 Windows run `20261205T053929Z-43b2968785a5` PASS：56 tests，
+54 PASS、2 skips；scope 為 offline SQLite/mock-firewall/readonly probe，非 real
+iptables、runtime detection 或 packet blocking。
+
+【Git Commit】工程 commit `9abc00861c7d35c79a725101b46c2c5037859998` 已建立；本輪
+checkpoint 與 push/readback 在完成下列紀錄後進行。
+
+【已知問題及限制】real iptables adapter、deployment permissions、管理連線、rollback、
+dashboard、runtime detection 與實際 blocking 仍未驗收；此修正不驗證 symbolic links
+以外的 host filesystem race 或 live installation ownership。
+
+【下一步】維持 isolated real-iptables validation DEFERRED；繼續 deployment/read-only
+management work，不因本唯讀 hardening 啟用 cron 或 enforcement。
+
 ## 2026-12-05：唯讀 policy state 管理交接
 
 【本次目標】將已實作的 `status` trust boundary 轉成可交接、不可誤用為 live firewall

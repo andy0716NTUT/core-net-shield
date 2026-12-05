@@ -21,6 +21,9 @@ identity 異常、SSH identity 不匹配或無隔離環境時均要求停止而�
 loading、iptables、cron 或 policy mutation。新增文件不構成 runtime、real adapter 或
 packet-blocking PASS。
 
+【Git Commit】文件工程 commit `f1b2a1463f70890ae5dd1aca0571ac6cb6616377` 已 push 至
+`origin/codex/netguard-engineering-v2`，並以 `git ls-remote` 讀回相同 SHA。
+
 【下一步】只在授權且已驗證的 no-egress isolated environment 出現時，依 real-adapter
 規格進行 read-only backend snapshot；否則繼續完成不擴張權限的 deployment/readonly 文件。
 

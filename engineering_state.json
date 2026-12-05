@@ -3,7 +3,7 @@
   "status": "ACTIVE",
   "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity/ancestor-path validation; implementation-grounded threat model and isolated real-iptables validation specification prepared, live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-06T04:43:16+08:00",
+  "updated_at": "2026-12-06T04:46:00+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "91bf670f66ab871c45a9959f2ce3f833ed4ac193",
@@ -123,9 +123,10 @@
     "status": "PASS",
     "engineering_commit": "91bf670f66ab871c45a9959f2ce3f833ed4ac193",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "963a1648b2c43b1c6d61557762fb23d55dbf1956",
-    "checkpoint_note": "Isolated real-iptables validation specification documentation commit pushed and read back.",
-    "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d"
+    "remote_sha_verified": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
+    "checkpoint_note": "Implementation-grounded threat model documentation commit pushed and read back.",
+    "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
+    "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377"
   },
   "trusted_signing": {
     "work_item": "TS1",

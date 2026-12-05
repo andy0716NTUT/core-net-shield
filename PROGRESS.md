@@ -14,6 +14,8 @@
   blocking、availability、runtime module 與 real iptables 仍未驗收。
 - 本輪僅完成文件與 README/security-audit cross-reference；沒有執行測試、Azure/SSH、
   module loading、iptables、cron 或 policy mutation，故沒有新增 runtime evidence。
+- 文件 commit `f1b2a1463f70890ae5dd1aca0571ac6cb6616377` 已 push 至專用分支，
+  `git ls-remote` 讀回相同 SHA。
 
 ## 本輪：隔離真實 iptables 驗證規格
 

@@ -122,8 +122,8 @@
     "status": "PASS",
     "engineering_commit": "d1f68a41498e069c09685d6aef3558826e4d2c0b",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "50c8203c08ff7971c2e9e65c8b7e5eb617c60f75",
-    "checkpoint_note": "Readonly management runbook engineering commit awaiting this run's checkpoint and remote readback."
+    "remote_sha_verified": "cea30e73bfc591bd0c24118f5ea8de31ddc32aaa",
+    "checkpoint_note": "Readonly management runbook engineering commit and documentation checkpoint pushed and read back."
   },
   "trusted_signing": {
     "work_item": "TS1",

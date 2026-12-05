@@ -27,8 +27,9 @@ cron rollout；symlink、schema/config mismatch 與 I/O failure 均保留 eviden
 Windows read-only regression 為 `20261204T194101Z-16a09a46ea75`（54 PASS、1 POSIX skip）；
 範圍仍是 SQLite/mock-firewall/readonly，而非 live firewall 或 runtime blocking。
 
-【Git Commit】文件工程 commit `d1f68a41498e069c09685d6aef3558826e4d2c0b`；本輪
-checkpoint commit 與 remote readback 於同步後記錄。
+【Git Commit】文件工程 commit `d1f68a41498e069c09685d6aef3558826e4d2c0b`、checkpoint
+`cea30e73bfc591bd0c24118f5ea8de31ddc32aaa` 已 push 至
+`origin/codex/netguard-engineering-v2`，`git ls-remote` 讀回 checkpoint SHA 一致。
 
 【已知問題及限制】real iptables adapter、deployment permissions、管理連線與 rollback
 尚未驗收；readonly status 不能取代 firewall snapshot 或 dashboard health。

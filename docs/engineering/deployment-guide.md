@@ -55,3 +55,7 @@ trusted-signing-sop.md，尚未執行註冊／重開機／Portal 變更。
 規則所有權、管理連線 guards 與交易恢復已有 mock 證據；正式 rollout 前還需
 真實 iptables 相容性、路徑權限、管理連線與回退驗收。舊 shell 的危險入口已
 退休，不沿用 root cron／清空狀態方式。禁止全機 iptables flush。
+
+在 live rollout 仍 DEFERRED 時，唯一可交接的管理面是 V2 SQLite state 的唯讀
+查詢；操作命令、輸出信任邊界與 refusal handling 見
+[`readonly-management.md`](readonly-management.md)。它不是 live firewall status。

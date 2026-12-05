@@ -70,7 +70,7 @@ Linux GCC 可用時會編譯三個正式共用 C helper 的 sanitizer 測試；W
 
 - [目前進度](PROGRESS.md)、[工程紀錄](ENGINEERING_LOG.md)、[V2 授權計畫](NETGUARD_ENGINEERING_PLAN.md)
 - [實際架構](docs/engineering/system-architecture.md)、[能力矩陣](docs/engineering/defense-capabilities.md)
-- [環境與初始化](docs/engineering/environment-validation.md)、[部署步驟](docs/engineering/deployment-guide.md)
+- [環境與初始化](docs/engineering/environment-validation.md)、[部署步驟](docs/engineering/deployment-guide.md)、[唯讀管理 Runbook](docs/engineering/readonly-management.md)
 - [安全稽核](docs/engineering/security-audit.md)、[限制](docs/engineering/limitations.md)
 - [Trusted Signing 可行性](docs/engineering/trusted-signing.md)、[人工 SOP](docs/engineering/trusted-signing-sop.md)
 - [規則生命週期與故障驗收](docs/engineering/rule-lifecycle.md)

@@ -4,6 +4,20 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：V2 SQLite state 唯讀管理 Runbook
+
+- 新增 `docs/engineering/readonly-management.md`，使目前唯一可安全交接的管理
+  路徑明確可重現：`status` 只以 SQLite read-only URI 檢查完整 V2 schema 與指定
+  config 的 persisted fingerprint/mode，不建立 state／lock、不修補資料庫，也不呼叫
+  iptables。
+- 文件列出 `NOT_INITIALIZED`、symlink、schema、fingerprint/mode、I/O refusal 的
+  停止條件，以及 `event_count`、desired/applied、cursor、audit retention 的證據
+  範圍；任何 state 的 `active` 都不能被稱為 live firewall、kernel detection 或
+  packet blocking。README 與 deployment guide 已連結此操作邊界。
+- 本輪沒有執行實驗、Azure／SSH、module loading、firewall、cron 或 policy mutation；
+  既有 immutable status evidence 仍為 Windows run `20261204T194101Z-16a09a46ea75`
+  （54 PASS、1 POSIX skip），不將文件更新說成額外 runtime 驗收。
+
 ## 本輪：唯讀 policy status state identity 防護
 
 - `status` 現在先驗證完整 V2 table/column schema、`meta` policy fingerprint 與 mode

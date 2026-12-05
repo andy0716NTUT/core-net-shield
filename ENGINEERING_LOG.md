@@ -1,5 +1,40 @@
 # NetGuard Engineering Log
 
+## 2026-12-05：唯讀 policy state 管理交接
+
+【本次目標】將已實作的 `status` trust boundary 轉成可交接、不可誤用為 live firewall
+health 的操作流程。
+
+【實際完成工作】新增 `docs/engineering/readonly-management.md`，說明一般帳號的
+read-only `status` 操作、合成 fixture 範例、refusal stop conditions、exit codes 與每個
+summary 欄位的信任範圍。README 與 deployment guide 加入連結。
+
+【技術決策及理由】本機 policy state 與實際防火牆是不同真相來源。將 status 的
+schema/fingerprint validation、`READ_ONLY_STATE_NOT_LIVE_FIREWALL` marker 及 refusal
+處置集中記錄，可避免操作人員以 active/applied 或 event ledger 推定目前 drop。
+
+【系統架構改善】沒有改變 runtime 或 policy engine；文件明確將管理面限制在 SQLite
+read-only probe，並將 legacy/partial state 導向 reviewed migration procedure。
+
+【防禦能力改善】沒有新增偵測或實際封鎖。
+
+【效能量測結果】無 PPS、latency、firewall 或 packet blocking 數據。
+
+【安全及可靠性改善】文件禁止 status failure 的自動 repair、DB 重建、rule apply 或
+cron rollout；symlink、schema/config mismatch 與 I/O failure 均保留 evidence 後停止。
+
+【測試與驗收證據】本輪無 source 或 test change，故沒有重跑有效回歸。可引用的 immutable
+Windows read-only regression 為 `20261204T194101Z-16a09a46ea75`（54 PASS、1 POSIX skip）；
+範圍仍是 SQLite/mock-firewall/readonly，而非 live firewall 或 runtime blocking。
+
+【Git Commit】待本輪 documentation checkpoint、diff/secret scan 與 push 完成後填入。
+
+【已知問題及限制】real iptables adapter、deployment permissions、管理連線與 rollback
+尚未驗收；readonly status 不能取代 firewall snapshot 或 dashboard health。
+
+【下一步】維持 isolated real-iptables validation DEFERRED；繼續有明確實作依據的
+deployment/read-only management work，不因本 runbook 啟用 cron 或 enforcement。
+
 ## 2026-12-05：唯讀 policy state status 信任邊界
 
 【本次目標】讓管理用 `status` 不會把同名不相容 schema 或其他 policy 的 SQLite

@@ -16,6 +16,8 @@
   說成 kernel detection、一般防護或 packet blocking PASS。
 - 本輪只有文件與連結更新；沒有執行測試、Azure／SSH、module loading、iptables、
   cron 或 policy mutation，故不新增 runtime evidence。
+- 文件工程 commit `2c5323c9553a3c4c3aea5fc1319c3d980e376c7d` 已 push 至專用分支，
+  `git ls-remote` 讀回相同 SHA。
 
 ## 本輪：唯讀 state ancestor-path identity 防護
 

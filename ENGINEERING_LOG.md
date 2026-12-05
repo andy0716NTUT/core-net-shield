@@ -22,6 +22,9 @@ changes、flood/scan/exhaustion，並在 backend mismatch、snapshot/query failu
 【測試與驗收證據】本輪未執行實驗、iptables、Azure/SSH、module loading、cron 或
 policy mutation，因此沒有新增 runtime PASS；目前 real adapter 維持 DEFERRED。
 
+【Git Commit】文件工程 commit `2c5323c9553a3c4c3aea5fc1319c3d980e376c7d` 已 push 至
+`origin/codex/netguard-engineering-v2`，並以 `git ls-remote` 讀回相同 SHA。
+
 【下一步】僅在操作者提供已驗證的 no-egress 隔離環境和額外授權時，依此規格從 A 段
 read-only backend snapshot 開始；否則繼續離線與文件工作。
 

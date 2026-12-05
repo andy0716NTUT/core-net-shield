@@ -538,6 +538,44 @@ class ConfigurationAndCLITests(unittest.TestCase):
             self.assertIn("state directory symlink refused", stderr.getvalue())
             self.assertEqual(database.read_bytes(), before)
 
+    def test_readonly_status_refuses_symlinked_state_parent_without_opening_target(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            target_parent = base / "target-parent"
+            target = target_parent / "state"
+            alerts = base / "alerts.jsonl"
+            alerts.write_text(json.dumps(event("e", "198.51.100.1", "port_activity")) + "\n")
+            common = ["--config", str(config), "--state-dir", str(target)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(common + ["ingest", "--alerts", str(alerts)]), 0)
+            database = target / "policy.sqlite3"
+            before = database.read_bytes()
+            linked_parent = base / "linked-parent"
+            try:
+                linked_parent.symlink_to(target_parent, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest("directory symlinks unavailable: " + str(exc))
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(linked_parent / "state"), "status"]), 2)
+            self.assertIn("state directory symlink refused", stderr.getvalue())
+            self.assertEqual(database.read_bytes(), before)
+
+    def test_readonly_status_refuses_non_directory_state_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            state_file = base / "not-a-directory"
+            state_file.write_text("not a state directory")
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(state_file), "status"]), 2)
+            self.assertIn("state directory is not a directory", stderr.getvalue())
+            self.assertEqual(state_file.read_text(), "not a state directory")
+
     def test_real_process_policy_lock_skips_without_creating_db(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

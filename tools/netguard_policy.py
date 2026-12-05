@@ -35,6 +35,18 @@ def trusted_path(path, *, directory=False, private=False):
             raise PolicyError("unsafe live parent directory")
 
 
+def readonly_state_path(path):
+    """Refuse link traversal and special files before a read-only SQLite open."""
+    absolute = path.absolute()
+    # Checking only ``path.is_symlink()`` is insufficient: ``link/state`` is
+    # not itself a link, but still redirects the operator-selected state root.
+    for parent in (absolute, *absolute.parents):
+        if parent.is_symlink():
+            raise PolicyError("state directory symlink refused")
+    if path.exists() and not path.is_dir():
+        raise PolicyError("state directory is not a directory")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -59,15 +71,17 @@ def main(argv=None):
         if args.command == "status":
             # This is a trust boundary even though status only opens SQLite in
             # read-only mode.  Do not let a caller silently redirect the
-            # requested state location through a directory link.
-            if args.state_dir.is_symlink():
-                raise PolicyError("state directory symlink refused")
+            # requested state location through a direct or ancestor directory
+            # link, or make SQLite inspect a special file.
+            readonly_state_path(args.state_dir)
             database = args.state_dir / "policy.sqlite3"
             if not database.exists():
                 print(json.dumps({"status": "NOT_INITIALIZED", "mode": policy.mode}))
             else:
                 if database.is_symlink():
                     raise PolicyError("database symlink refused")
+                if not stat.S_ISREG(database.stat().st_mode):
+                    raise PolicyError("policy database is not a regular file")
                 with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
                     db.row_factory = sqlite3.Row
                     print(json.dumps(readonly_status(db, policy)))

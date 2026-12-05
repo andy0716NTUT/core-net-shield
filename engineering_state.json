@@ -122,8 +122,8 @@
     "status": "PASS",
     "engineering_commit": "91bf670f66ab871c45a9959f2ce3f833ed4ac193",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "PENDING_CURRENT_RUN",
-    "checkpoint_note": "Readonly ancestor-path hardening engineering commit created; documentation checkpoint and remote readback pending this run."
+    "remote_sha_verified": "963a1648b2c43b1c6d61557762fb23d55dbf1956",
+    "checkpoint_note": "Readonly ancestor-path hardening engineering commit and documentation checkpoint pushed and read back."
   },
   "trusted_signing": {
     "work_item": "TS1",

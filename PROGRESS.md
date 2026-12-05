@@ -14,9 +14,10 @@
   platform skips；新增 symlinked ancestor 與 non-directory state regression，並驗證
   target DB／輸入檔 bytes 不變。範圍僅 SQLite/mock-firewall/readonly probe，不是
   real iptables、runtime detection 或 packet blocking。
-- 工程 commit `91bf670f66ab871c45a9959f2ce3f833ed4ac193` 已建立；本輪完成文件
-  checkpoint 與專用分支 push/readback 前，不宣稱遠端同步完成。沒有 Azure／SSH、
-  module loading、firewall、cron 或 policy mutation。
+- 工程 commit `91bf670f66ab871c45a9959f2ce3f833ed4ac193` 與 checkpoint
+  `963a1648b2c43b1c6d61557762fb23d55dbf1956` 已 push 至專用分支，`git ls-remote`
+  讀回 checkpoint SHA 一致。沒有 Azure／SSH、module loading、firewall、cron 或
+  policy mutation。
 
 ## 本輪：唯讀 state directory symbolic-link trust boundary
 

@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity/ancestor-path validation; isolated real-iptables validation specification prepared, live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, legacy-state schema refusal, reviewed no-conversion migration procedure and readonly status state-identity/ancestor-path validation; implementation-grounded threat model and isolated real-iptables validation specification prepared, live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-05T23:45:03+08:00",
+  "updated_at": "2026-12-06T04:43:16+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "91bf670f66ab871c45a9959f2ce3f833ed4ac193",
@@ -45,7 +45,7 @@
     "Legacy-state migration procedure now requires backup, read-only inventory and a reviewed decision; no converter exists, while copytruncate/unretained tails and quota recovery remain manual",
     "Prepare controlled live rollout and rollback only after real adapter validation; do not enable cron on mock evidence",
     "TS1 operator-only: validate Azure pre-boot MokManager console before any key generation/import/reboot; do not repeat unchanged inventories",
-    "Continue readonly management/dashboard and deployment documentation without fabricating runtime results",
+    "Continue readonly management/dashboard, threat-model and deployment documentation without fabricating runtime results",
     "Use docs/engineering/readonly-management.md for local state inspection; keep any firewall truth claim separately evidenced"
   ],
   "engineering_baseline_complete": false,

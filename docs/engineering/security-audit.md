@@ -1,6 +1,9 @@
 # 安全與可靠性修補紀錄
 
-2026-12-03；延續 N0，只針對實際程式確認問題，沒有宣稱完整安全驗收。
+2026-12-03；延續 N0，只針對實際程式確認問題，沒有宣稱完整安全驗收。2026-12-06
+另建立以現行實作為準的 [`threat-model.md`](threat-model.md)，明確區分不可信
+packet/log/state 輸入、trusted deployment assumptions 與尚未完成的 real-adapter/runtime
+驗收；本表的 evidence 範圍不因此擴張。
 
 | 問題與風險 | 發生條件／影響 | 本輪處理與證據 | 剩餘限制 |
 |---|---|---|---|

@@ -1,5 +1,29 @@
 # NetGuard Engineering Log
 
+## 2026-12-06：以實作為準的威脅模型
+
+【本次目標】補齊 N6 所需的可審核威脅模型，讓安全控制、受信任部署假設與未驗收的
+runtime claim 有同一份明確邊界。
+
+【實際完成工作】新增 `docs/engineering/threat-model.md`，覆蓋 ingress skb、alert/log、
+policy config、SQLite state、iptables adapter、CLI/OS lock 及 SSH/module-signing。
+README 與 security audit 已交叉連結。
+
+【技術決策及理由】以現有 parser、policy engine 與 read-only status 的實際行為為準，
+不是以候選 dashboard 或尚未配置的服務假設為準。將本機 root、可修改 config/DB/
+firewall 的攻擊者列在信任模型外，避免把 SQLite controls 誤表述為 host compromise 防護。
+
+【安全及可靠性改善】文件化 strict event validation、state path/schema/fingerprint refusal、
+management guards、pending reconcile 與 owned-only rollback 的誠實邊界；DB/path/backend
+identity 異常、SSH identity 不匹配或無隔離環境時均要求停止而不是自動修復或繞過。
+
+【測試與驗收證據】本輪未改 source，依規定未重跑有效測試；沒有 Azure/SSH、module
+loading、iptables、cron 或 policy mutation。新增文件不構成 runtime、real adapter 或
+packet-blocking PASS。
+
+【下一步】只在授權且已驗證的 no-egress isolated environment 出現時，依 real-adapter
+規格進行 read-only backend snapshot；否則繼續完成不擴張權限的 deployment/readonly 文件。
+
 ## 2026-12-05：隔離真實 iptables 驗證規格
 
 【本次目標】在不把 mock acceptance 誤稱為 deployment 的前提下，定義 N4 真實

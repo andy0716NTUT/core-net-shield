@@ -4,6 +4,17 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：以實作為準的威脅模型
+
+- 新增 `docs/engineering/threat-model.md`，列出 ingress skb、event/log、policy config、
+  SQLite state、iptables backend、CLI/lock 與 SSH/signing 的資產、可信假設、攻擊者能力
+  及失效停止條件。它明確限制 root/config/DB/firewall 可竄改者為現行信任模型外。
+- 將 strict parser、SQLite path/schema/fingerprint refusal、management guards、durable
+  desired state 與 owned-only rollback 對應到其既有離線/mock 證據；同時明定 packet
+  blocking、availability、runtime module 與 real iptables 仍未驗收。
+- 本輪僅完成文件與 README/security-audit cross-reference；沒有執行測試、Azure/SSH、
+  module loading、iptables、cron 或 policy mutation，故沒有新增 runtime evidence。
+
 ## 本輪：隔離真實 iptables 驗證規格
 
 - 新增 `docs/engineering/isolated-iptables-validation.md`，把未來 real-adapter

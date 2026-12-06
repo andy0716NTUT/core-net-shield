@@ -16,6 +16,8 @@
   cross-restart expiry、real iptables、runtime detection 或 actual blocking acceptance。
 - 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy rollout；
   預設 detect_only 與既有 TS1/real-adapter blockers 不變。
+- 工程 commit `ffa25e1c9a74f4322c893ac25faf1d1d1b03ce44` 已 push 至專用分支並以
+  `git ls-remote` 讀回一致；首次 run 的失敗摘要與 replacement PASS 摘要均已保存。
 
 ## 本輪：policy event deadline 的單次時計取樣
 

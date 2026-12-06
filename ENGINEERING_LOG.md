@@ -587,3 +587,11 @@ specification 進行 Stage A read-only snapshot；否則繼續不重複既有證
 【已知問題及限制】沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy rollout。TS1、isolated real-adapter 及 controlled rollout blockers 不變。
 
 【下一步】僅在 operator 提供已驗證 no-egress isolated environment 時依 isolated-iptables specification 進行 Stage A read-only snapshot；否則持續選擇不重跑既有證據的 bounded offline work。
+
+### Temporary deadline non-shortening Git checkpoint（2026-12-06T19:44:04+08:00）
+
+工程 commit `ffa25e1c9a74f4322c893ac25faf1d1d1b03ce44` 已 push，並以
+`git ls-remote` 讀回 `origin/codex/netguard-engineering-v2` 一致。JSON parse、
+diff check 與 125 個 publishable files 的 heuristic public-artifact scan PASS；這不是
+秘密安全保證。未加入 raw/private evidence、host inventory、management addresses 或 key material；
+沒有 main push、force push 或 merge。

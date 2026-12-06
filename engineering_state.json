@@ -6,7 +6,7 @@
   "updated_at": "2026-12-06T19:44:04+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "2902479d06275ff221944f6dc28ee2e7a5c856f4",
+  "last_completed_commit": "ffa25e1c9a74f4322c893ac25faf1d1d1b03ce44",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -124,10 +124,10 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "2902479d06275ff221944f6dc28ee2e7a5c856f4",
+    "engineering_commit": "ffa25e1c9a74f4322c893ac25faf1d1d1b03ce44",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "a32a4e6c2ea617331dd3f6a0e035304113d41d42",
-    "checkpoint_note": "Policy event timestamp/deadline clock-consistency engineering commit pending current-run remote readback.",
+    "remote_sha_verified": "ffa25e1c9a74f4322c893ac25faf1d1d1b03ce44",
+    "checkpoint_note": "Temporary-ban deadline non-shortening engineering commit pushed and read back; current checkpoint commit pending.",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
     "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42"

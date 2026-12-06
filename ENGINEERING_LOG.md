@@ -19,6 +19,9 @@ runtime detection 或 packet blocking。
 【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或
 policy rollout；TS1 和 isolated real-adapter blockers 不變。
 
+【Git Commit】工程 commit `74189c2437fdd63a06f3eebe5fbfc024b9a565e3` 已建立；push
+與 remote readback 會在 checkpoint 後完成。
+
 ## 2026-12-07：alert／rotation-tail 一般檔案輸入邊界
 
 【本次目標】讓 policy ingest 不會因目錄或特殊檔進入 OS 相依的開檔行為，並保證拒絕

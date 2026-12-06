@@ -104,6 +104,12 @@ symlink、目錄、device 或其他特殊檔在讀取前拒絕，拒絕不建立
 開啟後會再次以 descriptor 檢查檔案類型；這是離線 input-boundary control，並非
 live alert pipeline acceptance。全專案 rollback 另需 `--confirm`。
 
+同一 pre-open 原則也適用於既存 `policy.sqlite3`：symlink、directory、device 或其他
+非一般檔一律拒絕，不能交由 SQLite 作平台相依的開檔／錯誤處理。不存在的 database
+仍可建立全新 V2 state；既存 state 先通過一般檔與 schema/fingerprint boundary，才可能
+被使用。此項僅有離線 SQLite/mock-firewall regression，不是 filesystem permission、
+real adapter 或 live rollout acceptance。
+
 policy fingerprint 綁 DB；mode／策略變更需 reviewed migration，沒有隱藏自動
 migration。若指定的 SQLite 檔已含未知、legacy 或不完整 V2 table schema，engine 在
 建立 V2 tables 前就拒絕，且不變更該檔；這避免誤把舊 state 變成部分 V2 schema。

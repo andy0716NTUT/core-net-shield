@@ -204,6 +204,17 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.engine.status()["event_count"], 0)
         self.assertEqual(self.engine.db.execute("SELECT count(*) FROM cursors").fetchone()[0], 0)
 
+    def test_existing_non_regular_policy_database_is_refused_before_sqlite_open(self):
+        self.engine.close()
+        database = self.root / "state.sqlite3"
+        database.unlink()
+        database.mkdir()
+        with self.assertRaisesRegex(PolicyError, "policy database must be a regular file"):
+            Engine(database, self.policy, self.backend)
+        self.assertTrue(database.is_dir())
+        self.assertEqual(list(database.iterdir()), [])
+        self.engine = Engine(self.root / "replacement.sqlite3", self.policy, self.backend)
+
     def test_rotation_deduplicates_structured_events_and_records_gap(self):
         self.write(self.sample())
         self.engine.ingest(self.alerts)

@@ -1,5 +1,24 @@
 # NetGuard Engineering Log
 
+## 2026-12-07：SQLite policy database 非一般檔案 pre-open 拒絕
+
+【本次目標】避免既存 policy database path 是 directory、device 或其他特殊檔時交由
+SQLite 的平台相依開檔邏輯處理。
+
+【實際完成工作】`Engine` 現在在任何 SQLite connect 前拒絕既存非一般 database；
+symlink refusal 與不存在路徑的新 V2 database bootstrap 均未改變。回歸建立 directory
+作為既存 database，確認 Engine 明確拒絕且該 directory 仍空、未被 SQLite 修改。
+
+【測試與驗收證據】兩個新 Run ID `20261206T214825Z-77462ec3f3d3`、
+`20261206T214849Z-79bf2ea4d672` 因測試的 attribute 與 backend lifecycle mistakes
+而 FAIL，原始 evidence 均保留；修正只限測試後 replacement
+`20261206T214901Z-15e8883813ae` PASS：63 tests，60 PASS、3 platform skips。
+這是 offline SQLite/mock-firewall pre-open refusal evidence，不是 real iptables、
+runtime detection 或 packet blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或
+policy rollout；TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-07：alert／rotation-tail 一般檔案輸入邊界
 
 【本次目標】讓 policy ingest 不會因目錄或特殊檔進入 OS 相依的開檔行為，並保證拒絕

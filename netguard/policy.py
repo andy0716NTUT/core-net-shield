@@ -180,6 +180,11 @@ class Engine:
             raise PolicyError("enforce requires an explicit backend; detect_only forbids one")
         if database.is_symlink():
             raise PolicyError("database symlink refused")
+        # Do not let SQLite decide how to handle an existing directory, device,
+        # or other special file.  A policy database is durable evidence; reject
+        # an unexpected existing object before SQLite can open or alter it.
+        if database.exists():
+            require_regular_file(database, "policy database")
         self.policy, self.backend = policy, backend
         self.now = now or (lambda: int(time.time()))
         self.db = sqlite3.connect(database, timeout=5)

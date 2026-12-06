@@ -1,5 +1,19 @@
 # NetGuard 工程進度
 
+## 本輪：SQLite policy database 既存特殊路徑拒絕
+
+- `Engine` 現在於 SQLite 開啟前拒絕既存的非一般 `policy.sqlite3` 路徑；directory、
+  device 或其他特殊檔不交給 SQLite 判斷或改動。既有 symlink refusal 與新 DB bootstrap
+  行為不變。
+- 首兩個 immutable Windows runs `20261206T214825Z-77462ec3f3d3` 與
+  `20261206T214849Z-79bf2ea4d672` 是 test-fixture lifecycle mistakes，均 FAIL 且保留；
+  只修正測試 attribute/backend，產品界線沒有回歸。replacement run
+  `20261206T214901Z-15e8883813ae` PASS：63 tests＝60 pass＋3 platform skips。
+  範圍是 SQLite/mock-firewall pre-open refusal，不是 real iptables、runtime detection
+  或 actual blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
+  rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 2026-12-03，Asia/Taipei。**ACTIVE；Engineering Baseline V2 尚未完成。**
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。

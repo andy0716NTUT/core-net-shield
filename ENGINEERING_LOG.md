@@ -573,3 +573,17 @@ BLOCKED/DEFERRED；本輪沒有 Azure/SSH、module loading、iptables/firewall m
 
 【下一步】僅在 operator 提供已驗證 no-egress isolated environment 時依 isolated-iptables
 specification 進行 Stage A read-only snapshot；否則繼續不重複既有證據的 bounded offline/documentation work。
+
+## 2026-12-06：Temporary-ban deadline 回撥不縮短
+
+【本次目標】避免第二個 enforcement event 遇 Unix wall-clock 回撥時，覆寫並縮短既有 temporary-ban deadline。
+
+【實際完成工作】`Engine._accept` 現在對 enforcement event 計算候選期限後，保留它與現有 temporary expiry 的較晚值；新增回歸先在 100 建立 expiry 130，再在 50 接受新 event，驗證新 ledger timestamp 如實為 50 而 expiry 保持 130。
+
+【技術決策及理由】持久 state 仍使用 Unix epoch，避免導入無法跨重啟保存的 process-local monotonic deadline。此變更只保證回撥不縮短已提交 temporary ban；不宣稱可解決長時間校時、前跳、跨重啟或 live enforcement 的 expiry 語意。
+
+【測試與驗收證據】首次 immutable Windows run `20261206T114327Z-fbeda2f61bdf` 因本輪新增分支在不存在舊 ban 時解參照空值而 FAIL（60 tests、3 skips，raw SHA-256 `d31290018def28176bfb9585f5ea808c3f94bcf525b1d3cd32dfe29bc6191443`）；失敗 evidence 保留。最小修正後 replacement Run ID `20261206T114346Z-cf99fd726cd6` PASS：60 tests、57 PASS、3 platform skips，raw SHA-256 `1c877dd24b9bc47e38b012112ada3d0ffa6de1f1dc0890db6e6c8d526b32641c`。範圍僅 offline SQLite/mock-firewall/readonly regression，不是 real iptables、runtime detection、clock discipline 或 packet blocking PASS。
+
+【已知問題及限制】沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy rollout。TS1、isolated real-adapter 及 controlled rollout blockers 不變。
+
+【下一步】僅在 operator 提供已驗證 no-egress isolated environment 時依 isolated-iptables specification 進行 Stage A read-only snapshot；否則持續選擇不重跑既有證據的 bounded offline work。

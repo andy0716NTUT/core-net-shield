@@ -260,8 +260,13 @@ class Engine:
             desired = decision == "enforce" or bool(old and old["desired"])
             permanent = bool((old and old["permanent"] and desired) or (decision == "enforce" and
                 self.policy.permanent_after and count >= self.policy.permanent_after))
-            # Observe-only reasons cannot extend an already-active ban.
-            expires = (None if permanent else occurred_at + self.policy.block_seconds) if decision == "enforce" else (old["expires"] if old else None)
+            # Observe-only reasons cannot extend an already-active ban.  A
+            # wall-clock correction between accepted events must also never
+            # shorten a previously committed temporary deadline: preserve the
+            # later valid deadline when the clock moves backwards.
+            candidate_expiry = occurred_at + self.policy.block_seconds
+            previous_expiry = old["expires"] if old else None
+            expires = (None if permanent else max(previous_expiry or candidate_expiry, candidate_expiry)) if decision == "enforce" else previous_expiry
             self.db.execute("INSERT OR REPLACE INTO bans VALUES(?,?,?,?,?,?,?,?,?)", (
                 address, count, int(desired), old["applied"] if old else 0,
                 "pending_add" if desired else ("pending_delete" if old and (old["applied"] or old["status"] == "pending_delete")

@@ -4,6 +4,19 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：temporary-ban deadline 不因回撥縮短
+
+- 第二個 accepted enforcement event 若遇 Unix wall clock 回撥，policy engine 現在保留
+  已提交 temporary expiry 與新候選期限兩者的較晚值；因此已存在的 temporary ban 不會
+  因較早 wall timestamp 被縮短。新的 event ledger `at` 仍如實記錄其單次取樣值。
+- 首次 immutable run `20261206T114327Z-fbeda2f61bdf` 因新空值分支錯誤 FAIL（保留），
+  修正後新 Run ID `20261206T114346Z-cf99fd726cd6`：60 tests＝57 PASS＋3 platform
+  skips，raw SHA-256 `1c877dd24b9bc47e38b012112ada3d0ffa6de1f1dc0890db6e6c8d526b32641c`。
+  證據範圍僅 SQLite/mock-firewall clock fault injection，並非 long-duration NTP、
+  cross-restart expiry、real iptables、runtime detection 或 actual blocking acceptance。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy rollout；
+  預設 detect_only 與既有 TS1/real-adapter blockers 不變。
+
 ## 本輪：policy event deadline 的單次時計取樣
 
 - policy engine 現在對每個 accepted event 只讀取一次 Unix wall clock，並以同一

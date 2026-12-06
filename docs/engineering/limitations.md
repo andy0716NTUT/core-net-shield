@@ -47,7 +47,9 @@
   可自動匯入資料。
 - 暫時 ban 的期限使用 Unix wall clock；每個 accepted event 會以同一次取樣寫入
   ledger timestamp 與 deadline，避免單一 transaction 內回撥造成立即過期，但跨重啟、
-  長時間 NTP／手動校時下的 expiry 語意仍未驗收。
+  長時間 NTP／手動校時下的 expiry 語意仍未驗收。後續 enforcement event 在回撥值下
+  不會縮短既有 deadline（取既有與候選值的較晚者），但這不是 monotonic clock、
+  clock-discipline 或 live expiry acceptance。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

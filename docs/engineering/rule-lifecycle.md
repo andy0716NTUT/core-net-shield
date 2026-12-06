@@ -90,7 +90,9 @@ wall clock，跨重啟可讀；時鐘大幅跳動的 expiry 可靠性仍待專�
 它報告 monotonic 延遲。每個 accepted event 只取一次 wall-clock 值，同時寫入
 event ledger 與計算 temporary expiry，避免單一 transaction 內恰遇回撥而得到
 早於該 event 的期限；這不是跨重啟、長時間 NTP/手動校時或 live enforcement 的
-clock-jump acceptance。規則操作 audit 成本用同主機 monotonic_ns。
+clock-jump acceptance。後續 enforcement event 若 clock 值較早，會保留既有 expiry
+與新候選值的較晚者，不能因回撥縮短已提交的 temporary ban。規則操作 audit 成本用
+同主機 monotonic_ns。
 
 Live 必須同時 `mode=enforce`、`--apply`、Linux root、受控 root-owned code
 與所有父目錄、owner-only config/state，拒絕 symlink、unsafe writable path。

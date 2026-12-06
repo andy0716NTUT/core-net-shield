@@ -59,6 +59,11 @@ trusted-signing-sop.md，尚未執行註冊／重開機／Portal 變更。
 [`isolated-iptables-validation.md`](isolated-iptables-validation.md)；它仍是
 DEFERRED，並不授權在現有 Azure VM 或 WSL 套用規則。
 
+若未來已有獲授權隔離環境，進入任何 live rollout 前還必須逐項完成
+[`controlled-rollout-preflight.md`](controlled-rollout-preflight.md) 的 adapter、path
+identity、管理復原、state identity、觀察與 owned-only rollback 閘門。它不使
+detect-only 自動變成 enforce，也不授權 service/cron 或現有 VM firewall mutation。
+
 在 live rollout 仍 DEFERRED 時，唯一可交接的管理面是 V2 SQLite state 的唯讀
 查詢；操作命令、輸出信任邊界與 refusal handling 見
 [`readonly-management.md`](readonly-management.md)。它不是 live firewall status。

@@ -4,6 +4,18 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：受控 rollout 准入與回退 preflight
+
+- 新增 `docs/engineering/controlled-rollout-preflight.md`，將未來 live rollout 的
+  adapter、module/event source、path identity、管理復原、state identity、觀察與
+  owned-only rollback 閘門明確化。它要求每段採 immutable Run ID，並把 query failure、
+  snapshot drift、未知 INPUT rule、管理連線異常等列為停止條件。
+- 文件明確禁止以 mock evidence、SQLite `status`、NF_ACCEPT、一般 WSL 或既有 Azure
+  VM 取代隔離 adapter 驗收；不會將 detect-only 自動升為 enforce，亦不授權 cron、
+  service、module loading、firewall mutation 或封包行為測試。
+- 本輪僅新增交接文件與 README/deployment/limitations links；沒有執行測試、Azure/SSH、
+  module loading、iptables、cron 或 policy mutation，故沒有新增 runtime evidence。
+
 ## 本輪：以實作為準的威脅模型
 
 - 新增 `docs/engineering/threat-model.md`，列出 ingress skb、event/log、policy config、

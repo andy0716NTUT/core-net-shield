@@ -72,6 +72,7 @@ Linux GCC 可用時會編譯三個正式共用 C helper 的 sanitizer 測試；W
 - [實際架構](docs/engineering/system-architecture.md)、[威脅模型](docs/engineering/threat-model.md)、[能力矩陣](docs/engineering/defense-capabilities.md)
 - [環境與初始化](docs/engineering/environment-validation.md)、[部署步驟](docs/engineering/deployment-guide.md)、[唯讀管理 Runbook](docs/engineering/readonly-management.md)
 - [安全稽核](docs/engineering/security-audit.md)、[限制](docs/engineering/limitations.md)、[隔離 iptables 驗證規格](docs/engineering/isolated-iptables-validation.md)
+- [受控 rollout preflight](docs/engineering/controlled-rollout-preflight.md)：未執行的准入、停損與 owned-only 回退交接邊界
 - [Trusted Signing 可行性](docs/engineering/trusted-signing.md)、[人工 SOP](docs/engineering/trusted-signing-sop.md)
 - [規則生命週期與故障驗收](docs/engineering/rule-lifecycle.md)
 - [官方排程與程序鎖](docs/engineering/scheduling.md)、[原始 N0 稽核](docs/engineering/baseline-audit.md)

@@ -1,5 +1,21 @@
 # NetGuard Engineering Log
 
+## 2026-12-06：受控 rollout 准入與回退 preflight
+
+【本次目標】在缺少已驗證 no-egress 環境時，將未來 live rollout 的准入、停止與
+回退證據邊界交接成可審核文件，不以離線/mock 結果擴張操作權限。
+
+【實際完成工作】新增 `docs/engineering/controlled-rollout-preflight.md`，要求實際
+adapter evidence、必要時獨立的 TS1/module evidence、host/path identity、管理與獨立
+recovery、state/config identity、可保存 snapshot/audit，以及只操作 NetGuard owned
+artifacts。它將 host key mismatch、SQLite refusal、query failure、snapshot drift、未知
+INPUT rule、marker 缺失和管理異常列為停止條件；回退僅限 `netguard-v2:` tagged rule，
+禁止全域 flush 或外來規則修改。README、deployment guide 與 limitations 已交叉連結。
+
+【未做／限制】沒有已驗證 isolated topology，因此沒有執行 real adapter、Azure/SSH、
+module loading、iptables、service/cron、policy mutation 或 packet test；本文件不構成
+rollout readiness、runtime detection、live firewall 或 blocking PASS。
+
 ## 2026-12-06：以實作為準的威脅模型
 
 【本次目標】補齊 N6 所需的可審核威脅模型，讓安全控制、受信任部署假設與未驗收的

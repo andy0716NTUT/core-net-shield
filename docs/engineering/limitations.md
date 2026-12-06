@@ -14,6 +14,10 @@
 - **DEFERRED real adapter**：已有隔離 `iptables` 相容性驗證規格，但尚無已驗證
   no-egress 拓樸、獨立復原通道與 backend baseline evidence；規格不授權在現有
   Azure VM／WSL 上 mutation，也不以任何 flood、scan 或耗盡測試補足。
+- **DEFERRED rollout**：受控 rollout 的准入、停止與 owned-only rollback preflight
+  已文件化，但沒有達成其 adapter、module／event source、path identity、獨立復原與
+  snapshot evidence；它不授權把 detect-only 提升為 enforce、安裝 cron/service 或修改
+  現有 Azure VM firewall。
 - 固定窗警報有窗邊界盲點；TCP/UDP 共用埠集合；來源 IP 不等於使用者；
   高封包數不等於攻擊。沒有誤判率、真實 detector recall 或阻擋率證據。
 - Source table 仍為線性鎖內查找；256 slots/表；60 秒 lazy reuse。沒有

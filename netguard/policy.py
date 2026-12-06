@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import stat as statmod
 import time
 import uuid
 
@@ -35,6 +36,13 @@ def state_capacity_error(exc):
     if "database or disk is full" in str(exc).lower():
         return PolicyError("policy state capacity reached; input checkpoint not advanced")
     return None
+
+
+def require_regular_file(path, label):
+    """Refuse directories/devices before opening an alert or rotation tail."""
+    mode = path.lstat().st_mode
+    if not statmod.S_ISREG(mode):
+        raise PolicyError(label + " must be a regular file")
 
 
 def validate_v2_schema(db):
@@ -290,13 +298,16 @@ class Engine:
     def ingest(self, source: Path, *, drain_from: Path | None = None):
         if source.is_symlink():
             raise PolicyError("alert symlink refused")
+        require_regular_file(source, "alert source")
         stream = str(source.resolve())
         with source.open("rb") as handle:
-            stat = __import__("os").fstat(handle.fileno())
-            identity = str(stat.st_dev) + ":" + str(stat.st_ino)
+            source_stat = __import__("os").fstat(handle.fileno())
+            if not statmod.S_ISREG(source_stat.st_mode):
+                raise PolicyError("alert source must be a regular file")
+            identity = str(source_stat.st_dev) + ":" + str(source_stat.st_ino)
             old = self.db.execute("SELECT * FROM cursors WHERE stream=?", (stream,)).fetchone()
             offset, generation = (old["offset"], old["generation"]) if old else (0, uuid.uuid4().hex)
-            changed = bool(old and (old["identity"] != identity or stat.st_size < offset))
+            changed = bool(old and (old["identity"] != identity or source_stat.st_size < offset))
             if old and not changed:
                 anchor = handle.read(old["anchor_length"])
                 changed = hashlib.sha256(anchor).hexdigest() != old["anchor_hash"]
@@ -305,10 +316,13 @@ class Engine:
             if drain_from is not None:
                 if drain_from.is_symlink() or drain_from.resolve() == source.resolve():
                     raise PolicyError("rotation drain source must be a distinct regular file")
+                require_regular_file(drain_from, "rotation drain source")
                 if not old or not changed:
                     raise PolicyError("rotation drain requires a changed stream with a saved cursor")
                 with drain_from.open("rb") as prior:
                     prior_stat = __import__("os").fstat(prior.fileno())
+                    if not statmod.S_ISREG(prior_stat.st_mode):
+                        raise PolicyError("rotation drain source must be a regular file")
                     prior_identity = str(prior_stat.st_dev) + ":" + str(prior_stat.st_ino)
                     if prior_identity != old["identity"]:
                         raise PolicyError("rotation drain inode does not match saved cursor")

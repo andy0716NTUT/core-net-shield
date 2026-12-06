@@ -197,6 +197,13 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 1)
         self.assertEqual(self.engine.ingest(self.alerts)["accepted"], 0)
 
+    def test_ingest_refuses_non_regular_alert_source_without_creating_cursor(self):
+        self.alerts.mkdir()
+        with self.assertRaisesRegex(PolicyError, "alert source must be a regular file"):
+            self.engine.ingest(self.alerts)
+        self.assertEqual(self.engine.status()["event_count"], 0)
+        self.assertEqual(self.engine.db.execute("SELECT count(*) FROM cursors").fetchone()[0], 0)
+
     def test_rotation_deduplicates_structured_events_and_records_gap(self):
         self.write(self.sample())
         self.engine.ingest(self.alerts)
@@ -233,6 +240,20 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(PolicyError, "inode does not match"):
             self.engine.ingest(self.alerts, drain_from=substitute)
         self.assertEqual(self.engine.status()["event_count"], 1)
+
+    def test_rotation_drain_refuses_non_regular_predecessor_without_advancing_cursor(self):
+        self.write(self.sample())
+        self.engine.ingest(self.alerts)
+        rotated = self.root / "alerts.jsonl.1"
+        self.alerts.rename(rotated)
+        self.write(self.sample("new"))
+        rotated.unlink()
+        rotated.mkdir()
+        with self.assertRaisesRegex(PolicyError, "rotation drain source must be a regular file"):
+            self.engine.ingest(self.alerts, drain_from=rotated)
+        self.assertEqual(self.engine.status()["event_count"], 1)
+        cursor = self.engine.db.execute("SELECT offset FROM cursors").fetchone()[0]
+        self.assertGreater(cursor, 0)
 
     def test_copytruncate_detected_by_anchor(self):
         self.write(self.sample())

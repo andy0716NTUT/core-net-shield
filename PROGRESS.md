@@ -4,6 +4,19 @@
 最新精確時間、Git 工程提交及證據索引見 `engineering_state.json`。
 分支 `codex/netguard-engineering-v2`；N0 及 d83a4c4 原始基線保留。
 
+## 本輪：alert 與 rotation-tail 一般檔案邊界
+
+- policy ingest 在開啟檔案前後均明確只接受一般檔案；alert source 或
+  `--drain-from` predecessor 若是目錄、device 或其他特殊檔即 fail closed，且不建立／
+  推進 cursor 或事件。原本的 symlink refusal 與 exact-inode rotation guard 保留。
+- Windows immutable run `20261206T164936Z-4033f82b479b`：62 tests＝59 PASS＋3
+  platform skips，raw SHA-256 `e11bde90217d04da90f9e9da50bd60c83417c6517b820397c0239c471f7568f9`。
+  新增目錄 alert source 與目錄 predecessor 的 cursor/event preservation regressions。
+  範圍仍是 SQLite/mock-firewall input-boundary evidence，不是 live alert path、real
+  iptables、runtime detection 或 actual blocking acceptance。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
+  rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：temporary-ban deadline 不因回撥縮短
 
 - 第二個 accepted enforcement event 若遇 Unix wall clock 回撥，policy engine 現在保留

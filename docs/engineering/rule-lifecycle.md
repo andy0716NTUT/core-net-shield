@@ -99,7 +99,10 @@ Live 必須同時 `mode=enforce`、`--apply`、Linux root、受控 root-owned co
 若 SSH_CONNECTION 保留，必須保護目前 source 及 server port；另固定要求
 ssh_ports 包含 22。設定每個實際使用的管理 port/source，勿依賴 sudo 保留
 SSH_CONNECTION。管理來源必須顯式列出；範例 CIDR 是保留測試位址，不能當真實配置。
-live alert input 也須受 root 路徑保護。全專案 rollback 另需 `--confirm`。
+live alert input 也須受 root 路徑保護，且 ingest 與 `--drain-from` 都只接受一般檔案：
+symlink、目錄、device 或其他特殊檔在讀取前拒絕，拒絕不建立或推進 cursor。
+開啟後會再次以 descriptor 檢查檔案類型；這是離線 input-boundary control，並非
+live alert pipeline acceptance。全專案 rollback 另需 `--confirm`。
 
 policy fingerprint 綁 DB；mode／策略變更需 reviewed migration，沒有隱藏自動
 migration。若指定的 SQLite 檔已含未知、legacy 或不完整 V2 table schema，engine 在

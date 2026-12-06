@@ -1,5 +1,24 @@
 # NetGuard Engineering Log
 
+## 2026-12-07：alert／rotation-tail 一般檔案輸入邊界
+
+【本次目標】讓 policy ingest 不會因目錄或特殊檔進入 OS 相依的開檔行為，並保證拒絕
+輸入時 cursor 與 event ledger 保持不變。
+
+【實際完成工作】`netguard/policy.py` 現在在開啟前以 `lstat`、開啟後以 descriptor
+`fstat` 要求 alert source 與 `--drain-from` predecessor 都是一般檔案；symlink 與
+same-path refusal、精確 predecessor inode 比對和 batch/partial-line 邊界均保留。
+新增目錄 source 及目錄 predecessor regressions，確認拒絕不建立 cursor、不接收事件。
+
+【驗收】Windows immutable offline run `20261206T164936Z-4033f82b479b` PASS：62 tests，
+59 pass、3 platform skips；raw SHA-256
+`e11bde90217d04da90f9e9da50bd60c83417c6517b820397c0239c471f7568f9`。這是
+SQLite/mock-firewall 的檔案類型拒絕證據，並非 live alert source、real iptables、
+runtime detection 或 packet blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
+rollout；TS1 和 isolated real-adapter acceptance blockers 不變。
+
 ## 2026-12-06：受控 rollout 准入與回退 preflight
 
 【本次目標】在缺少已驗證 no-egress 環境時，將未來 live rollout 的准入、停止與

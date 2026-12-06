@@ -87,7 +87,10 @@ state，不代表 firewall 或 blocking；`verified_sources` 包含無需變更�
 意圖。`count` 是符合選定 policy reason 的歷史事件數，不是攻擊／阻擋次數。
 永久封鎖預設關閉（permanent_after=null），只能明確設定。暫時 expiry 為 Unix
 wall clock，跨重啟可讀；時鐘大幅跳動的 expiry 可靠性仍待專項測試，不能用
-它報告 monotonic 延遲。規則操作 audit 成本用同主機 monotonic_ns。
+它報告 monotonic 延遲。每個 accepted event 只取一次 wall-clock 值，同時寫入
+event ledger 與計算 temporary expiry，避免單一 transaction 內恰遇回撥而得到
+早於該 event 的期限；這不是跨重啟、長時間 NTP/手動校時或 live enforcement 的
+clock-jump acceptance。規則操作 audit 成本用同主機 monotonic_ns。
 
 Live 必須同時 `mode=enforce`、`--apply`、Linux root、受控 root-owned code
 與所有父目錄、owner-only config/state，拒絕 symlink、unsafe writable path。

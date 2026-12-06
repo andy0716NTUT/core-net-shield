@@ -45,6 +45,9 @@
   procedure 已記於 `docs/engineering/policy-state-migration.md`；它只允許保留舊證據後
   從新 detect-only V2 state 開始，不把 legacy state 或 untagged firewall rules 當作
   可自動匯入資料。
+- 暫時 ban 的期限使用 Unix wall clock；每個 accepted event 會以同一次取樣寫入
+  ledger timestamp 與 deadline，避免單一 transaction 內回撥造成立即過期，但跨重啟、
+  長時間 NTP／手動校時下的 expiry 語意仍未驗收。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

@@ -171,6 +171,15 @@ class PolicyTests(unittest.TestCase):
         self.engine.reconcile()
         self.assertEqual(self.row()["status"], "inactive")
 
+    def test_event_deadline_uses_its_ledger_timestamp_when_clock_moves_back(self):
+        readings = iter((100, 50))
+        self.engine.now = lambda: next(readings)
+        self.engine.accept(self.sample())
+        row = self.row()
+        recorded_at = self.engine.db.execute("SELECT at FROM events WHERE id=?", ("event1",)).fetchone()[0]
+        self.assertEqual(recorded_at, 100)
+        self.assertEqual(row["expires"], 130)
+
     def test_partial_line_and_repeat_ingestion(self):
         self.alerts.write_bytes(json.dumps(self.sample()).encode())
         self.assertEqual(self.engine.ingest(self.alerts)["offset"], 0)

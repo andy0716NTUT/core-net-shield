@@ -548,3 +548,28 @@ DEFERRED，並轉向 readonly management/dashboard 與 deployment documentation�
 diff check 與 115 個 publishable files 的 heuristic public-artifact scan PASS；這不是
 秘密安全保證。未加入 raw/private backup、host inventory、management addresses 或 key material；
 沒有 main push、force push 或 merge。
+## 2026-12-06：Policy event deadline 單次時計取樣
+
+【本次目標】避免單一 event transaction 恰在兩次 Unix wall-clock 讀取間發生回撥時，產生早於
+ledger event timestamp 的 temporary-ban deadline。
+
+【實際完成工作】`Engine._accept` 現在先取得一次 `occurred_at`，同時用於 `events.at` 與
+enforced temporary expiry。新增回歸以輸入序列 `100, 50` 模擬第二次讀取回撥，驗證 ledger
+timestamp 為 100 且 deadline 為 130；舊行為可能以第二個值導出 80。
+
+【技術決策及理由】這是 transaction 內部一致性修補，不另加不可靠的 process-local monotonic
+state，也不改變持久 Unix epoch expiry 的跨重啟格式。單次取樣消除同一 event 的自相矛盾期限，
+同時保留未來獨立評估長時間 NTP/人工校時與 live enforcement expiry 語意的界線。
+
+【測試與驗收證據】Windows immutable run `20261206T064434Z-ec49bb95f0fc`：59 tests，
+56 PASS、3 platform skips，returncode 0，raw SHA-256
+`598bebb7392e5dcc4941741d8161bb64c047e98a63c0f6949d1ffd3d1848e8d2`。範圍是 offline
+SQLite/mock-firewall/readonly regression；不是 real iptables、runtime detection、wall-clock
+discipline、cross-restart expiration 或 packet blocking PASS。
+
+【已知問題及限制】TS1 trusted signing、isolated real-adapter、controlled rollout 均維持既有
+BLOCKED/DEFERRED；本輪沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service
+或 policy rollout。
+
+【下一步】僅在 operator 提供已驗證 no-egress isolated environment 時依 isolated-iptables
+specification 進行 Stage A read-only snapshot；否則繼續不重複既有證據的 bounded offline/documentation work。

@@ -246,7 +246,11 @@ class Engine:
         address, reason = item["source_ip"], item["reason"]
         decision = ("protected" if self.policy.protected(address) else
                     "enforce" if self.backend is not None and reason in self.policy.enforce_reasons else "observe")
-        self.db.execute("INSERT INTO events VALUES(?,?,?,?)", (item["event_id"], payload, self.now(), decision))
+        # A wall-clock correction may occur between calls.  One accepted event
+        # must use one timestamp for both its ledger evidence and its relative
+        # temporary-ban deadline, never a deadline predating the event itself.
+        occurred_at = self.now()
+        self.db.execute("INSERT INTO events VALUES(?,?,?,?)", (item["event_id"], payload, occurred_at, decision))
         if decision != "protected":
             old = self.db.execute("SELECT * FROM bans WHERE ip=?", (address,)).fetchone()
             if old is None and self.db.execute("SELECT count(*) FROM bans").fetchone()[0] >= MAX_BANS:
@@ -257,7 +261,7 @@ class Engine:
             permanent = bool((old and old["permanent"] and desired) or (decision == "enforce" and
                 self.policy.permanent_after and count >= self.policy.permanent_after))
             # Observe-only reasons cannot extend an already-active ban.
-            expires = (None if permanent else self.now() + self.policy.block_seconds) if decision == "enforce" else (old["expires"] if old else None)
+            expires = (None if permanent else occurred_at + self.policy.block_seconds) if decision == "enforce" else (old["expires"] if old else None)
             self.db.execute("INSERT OR REPLACE INTO bans VALUES(?,?,?,?,?,?,?,?,?)", (
                 address, count, int(desired), old["applied"] if old else 0,
                 "pending_add" if desired else ("pending_delete" if old and (old["applied"] or old["status"] == "pending_delete")

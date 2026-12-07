@@ -45,6 +45,16 @@ def require_regular_file(path, label):
         raise PolicyError(label + " must be a regular file")
 
 
+def require_unlinked_database_path(path):
+    """Keep the selected policy state from being redirected through a parent link."""
+    # ``path.is_symlink()`` alone misses ``linked-parent/policy.sqlite3``.
+    # Preserve the caller-selected path identity before SQLite can create or
+    # open durable policy evidence through a redirected directory.
+    for parent in path.absolute().parents:
+        if parent.is_symlink():
+            raise PolicyError("policy database parent symlink refused")
+
+
 def validate_v2_schema(db):
     """Reject a state lookalike before either writer or status reader trusts it."""
     tables = {row[0] for row in db.execute(
@@ -178,6 +188,7 @@ class Engine:
         policy = Policy.parse(asdict(policy))
         if (policy.mode == "enforce") != (backend is not None):
             raise PolicyError("enforce requires an explicit backend; detect_only forbids one")
+        require_unlinked_database_path(database)
         if database.is_symlink():
             raise PolicyError("database symlink refused")
         # Do not let SQLite decide how to handle an existing directory, device,

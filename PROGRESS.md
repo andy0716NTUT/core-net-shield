@@ -1,5 +1,19 @@
 # NetGuard 工程進度
 
+## 本輪：policy database parent-path identity 拒絕
+
+- `Engine` 現在在任何 SQLite connect 或新 database bootstrap 前，逐層拒絕
+  `policy.sqlite3` 呼叫端指定路徑的 symbolic-link parent；因此直接使用 engine 的
+  detect-only 寫入也不能透過 `linked-parent/policy.sqlite3` 靜默導向另一份 state。
+  既有 database symlink、非一般檔及 schema refusal 均保留。
+- Windows immutable run `20261207T024700Z-0d7fe651b3ff` PASS：64 tests＝60 pass＋
+  4 platform skips，raw SHA-256
+  `faaee214a43866c8507b55da79182f14714f8aa71bd8e398fe74eae341b9c07e`。範圍是
+  SQLite/mock-firewall path identity regression，不是 real iptables、runtime detection
+  或 actual blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
+  rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：SQLite policy database 既存特殊路徑拒絕
 
 - `Engine` 現在於 SQLite 開啟前拒絕既存的非一般 `policy.sqlite3` 路徑；directory、

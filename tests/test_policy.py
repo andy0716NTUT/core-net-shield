@@ -215,6 +215,24 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(list(database.iterdir()), [])
         self.engine = Engine(self.root / "replacement.sqlite3", self.policy, self.backend)
 
+    def test_policy_database_symlinked_parent_is_refused_before_sqlite_open(self):
+        target = self.root / "target-state"
+        target.mkdir()
+        target_database = target / "policy.sqlite3"
+        with contextlib.closing(sqlite3.connect(target_database)) as target_db:
+            target_db.execute("CREATE TABLE sentinel (value TEXT)")
+            target_db.execute("INSERT INTO sentinel VALUES ('preserve')")
+            target_db.commit()
+        before = target_database.read_bytes()
+        linked = self.root / "linked-state"
+        try:
+            linked.symlink_to(target, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        with self.assertRaisesRegex(PolicyError, "database parent symlink refused"):
+            Engine(linked / "policy.sqlite3", self.policy, self.backend)
+        self.assertEqual(target_database.read_bytes(), before)
+
     def test_rotation_deduplicates_structured_events_and_records_gap(self):
         self.write(self.sample())
         self.engine.ingest(self.alerts)

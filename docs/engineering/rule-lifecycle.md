@@ -107,8 +107,10 @@ live alert pipeline acceptance。全專案 rollback 另需 `--confirm`。
 同一 pre-open 原則也適用於既存 `policy.sqlite3`：symlink、directory、device 或其他
 非一般檔一律拒絕，不能交由 SQLite 作平台相依的開檔／錯誤處理。不存在的 database
 仍可建立全新 V2 state；既存 state 先通過一般檔與 schema/fingerprint boundary，才可能
-被使用。此項僅有離線 SQLite/mock-firewall regression，不是 filesystem permission、
-real adapter 或 live rollout acceptance。
+被使用。`Engine` 亦逐層拒絕 caller-selected database path 的 symbolic-link parent，
+避免直接 engine usage 以 `linked-parent/policy.sqlite3` 導向另一份 state。此項僅有
+離線 SQLite/mock-firewall regression，不是 filesystem permission、real adapter 或 live
+rollout acceptance。
 
 policy fingerprint 綁 DB；mode／策略變更需 reviewed migration，沒有隱藏自動
 migration。若指定的 SQLite 檔已含未知、legacy 或不完整 V2 table schema，engine 在

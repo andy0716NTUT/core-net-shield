@@ -1,5 +1,26 @@
 # NetGuard Engineering Log
 
+## 2026-12-07：policy database parent-path identity 拒絕
+
+【本次目標】確保直接使用 policy `Engine` 的寫入路徑也不會經由 symbolic-link parent
+靜默轉向另一個 operator 未選擇的 SQLite state。
+
+【實際完成工作】SQLite connect/new-state bootstrap 之前，`Engine` 現在檢查 database
+路徑的每一個 parent 並拒絕 symbolic link。這補上 CLI read-only state-path check 之外的
+writer trust boundary；既有 database symlink、non-regular file 及 schema/fingerprint
+refusal 均保留。回歸以既有 target database 為 sentinel，確認 parent-link refusal 不開啟
+或改寫 target。（Windows sandbox 不允許建立目錄 link，該 OS-specific integration case
+正確標為 platform skip。）
+
+【測試與驗收證據】Windows immutable run `20261207T024700Z-0d7fe651b3ff` PASS：64 tests，
+60 PASS、4 platform skips；raw SHA-256
+`faaee214a43866c8507b55da79182f14714f8aa71bd8e398fe74eae341b9c07e`。這是 offline
+SQLite/mock-firewall path identity evidence，不是 real iptables、runtime detection 或
+packet blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
+rollout；TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-07：SQLite policy database 非一般檔案 pre-open 拒絕
 
 【本次目標】避免既存 policy database path 是 directory、device 或其他特殊檔時交由

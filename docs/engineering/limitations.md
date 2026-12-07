@@ -52,9 +52,9 @@
   clock-discipline 或 live expiry acceptance。
 - alert ingest 只在離線回歸中驗證一般檔案與 symlink／目錄拒絕；FIFO、device 等
   特殊檔在開啟前 fail closed，未做 live producer/path-permission acceptance。
-- existing `policy.sqlite3` 亦只在離線回歸驗證一般檔 pre-open refusal；directory、
-  device 或其他特殊路徑會 fail closed，未驗證 live filesystem-permission、adapter
-  或 rollout 行為。
+- existing `policy.sqlite3` 亦只在離線回歸驗證一般檔及 caller-selected parent-path
+  symbolic-link pre-open refusal；directory、device 或其他特殊路徑會 fail closed，未驗證
+  live filesystem-permission、adapter 或 rollout 行為。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

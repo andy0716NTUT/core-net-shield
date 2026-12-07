@@ -19,6 +19,9 @@ blocking。
 【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
 rollout；TS1 和 isolated real-adapter blockers 不變。
 
+【Git Commit】工程 commit `3892e44c9a740152079de69256a9a18be887e38d` 已在本機完成；
+checkpoint 與 remote readback 將於本輪收尾保存。
+
 ## 2026-12-07：detect-only state path 在 lock 建立前拒絕
 
 【本次目標】確保 detect-only CLI 不會在 `Engine` 的 database parent-path refusal 之前，

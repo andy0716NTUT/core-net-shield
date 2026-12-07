@@ -13,6 +13,8 @@
   不是 real iptables、runtime detection 或 actual blocking。
 - 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
   rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+- 工程 commit `3892e44c9a740152079de69256a9a18be887e38d` 已在本機完成，專用分支的
+  push 與 remote readback 於本輪收尾保存。
 
 ## 本輪：detect-only state 路徑在 lock 前拒絕
 

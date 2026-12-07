@@ -6,7 +6,7 @@
   "updated_at": "2026-12-07T20:46:13+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "10eae683e274ff640af4abe09e460d37fadfb13d",
+  "last_completed_commit": "3892e44c9a740152079de69256a9a18be887e38d",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -133,10 +133,10 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "10eae683e274ff640af4abe09e460d37fadfb13d",
+    "engineering_commit": "3892e44c9a740152079de69256a9a18be887e38d",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "10eae683e274ff640af4abe09e460d37fadfb13d",
-    "checkpoint_note": "Detect-only state ancestor symbolic-link refusal before mkdir/lock engineering commit pushed; remote readback matched engineering SHA.",
+    "remote_sha_verified": "PENDING_PUSH",
+    "checkpoint_note": "Regular-file policy-lock refusal engineering commit ready for push; remote readback pending this run.",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
     "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42"

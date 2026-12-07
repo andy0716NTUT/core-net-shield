@@ -90,8 +90,11 @@ def main(argv=None):
             raise PolicyError("mode=enforce and --apply must both be explicit; use separate detect-only state")
         if args.apply and args.command == "rollback" and not args.confirm:
             raise PolicyError("live rollback requires --confirm")
-        if args.state_dir.is_symlink():
-            raise PolicyError("state directory symlink refused")
+        # Detect-only is still a durable-state writer.  Validate the requested
+        # state path before ``mkdir`` or creating policy.lock, otherwise a
+        # linked ancestor (``linked-parent/state``) can receive a lock before
+        # Engine gets a chance to reject the database path.
+        readonly_state_path(args.state_dir)
         if args.apply:
             if os.name != "posix" or os.geteuid() != 0:
                 raise PolicyError("live enforcement requires a controlled Linux root installation")

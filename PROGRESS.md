@@ -1,5 +1,21 @@
 # NetGuard 工程進度
 
+## 本輪：detect-only state 路徑在 lock 前拒絕
+
+- `netguard_policy` 現在在任何 state directory 建立或 `policy.lock` 寫入前，對所有
+  mutating commands 套用既有 ancestor symbolic-link state-path 拒絕。這補上先前由
+  `Engine` 拒絕 database parent link 前，CLI 可能已在 `linked-parent/state` 建立 lock 的
+  時序；direct Engine、read-only status、database symlink／special-file 與 schema guards
+  均保留。
+- Windows immutable run `20261207T074826Z-87d3a29cd49b` PASS：65 tests＝60 pass＋
+  5 platform skips，raw SHA-256
+  `938fed938520a4543cab2b796b346b663feeb8ec49dfeae6334497a45e68686f`。新增 regression
+  確認 detect-only ingest 經 `linked-parent/state` fail closed，target parent 保持空白。
+  範圍是 SQLite/mock-firewall path identity，不是 real iptables、runtime detection 或
+  actual blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
+  rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：policy database parent-path identity 拒絕
 
 - `Engine` 現在在任何 SQLite connect 或新 database bootstrap 前，逐層拒絕

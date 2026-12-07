@@ -631,6 +631,27 @@ class ConfigurationAndCLITests(unittest.TestCase):
             self.assertIn("state directory symlink refused", stderr.getvalue())
             self.assertEqual(database.read_bytes(), before)
 
+    def test_detect_only_cli_refuses_symlinked_state_parent_before_lock_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            alerts = base / "alerts.jsonl"
+            alerts.write_text(json.dumps(event("e", "198.51.100.1", "port_activity")) + "\n")
+            target_parent = base / "target-parent"
+            target_parent.mkdir()
+            linked_parent = base / "linked-parent"
+            try:
+                linked_parent.symlink_to(target_parent, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest("directory symlinks unavailable: " + str(exc))
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(linked_parent / "state"),
+                                       "ingest", "--alerts", str(alerts)]), 2)
+            self.assertIn("state directory symlink refused", stderr.getvalue())
+            self.assertEqual(list(target_parent.iterdir()), [])
+
     def test_readonly_status_refuses_non_directory_state_path(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

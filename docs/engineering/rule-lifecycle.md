@@ -25,7 +25,8 @@ transaction 提交**。失敗後 pending action 仍在，不會像舊腳本只�
 卻遺失工作。外部防火牆不是 SQLite 交易的一部分；在 external effect 與 DB
 確認之間 crash，重啟由實際規則查詢接續，不靠重複計數事件來補救。
 
-每個改狀態的 CLI 先取得同一 `policy.lock`（OS lock），重疊程序回報
+每個改狀態的 CLI 在建立 state directory 或 `policy.lock` 前先拒絕 caller-selected
+state path 本身或任何既有 parent 的 symbolic link，之後才取得同一 `policy.lock`（OS lock），重疊程序回報
 SKIPPED_ACTIVE_POLICY_PROCESS，exit 3，不排隊。SQLite synchronous=FULL、
 DELETE journal；資料庫限制 8192 pages（新 DB 預設約 32 MiB），來源列 admission
 上限 1024、每批最多 256 KiB、每行最多 8192 bytes。到限／SQL 失敗明確失敗，

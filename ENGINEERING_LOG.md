@@ -1,5 +1,25 @@
 # NetGuard Engineering Log
 
+## 2026-12-07：detect-only state path 在 lock 建立前拒絕
+
+【本次目標】確保 detect-only CLI 不會在 `Engine` 的 database parent-path refusal 之前，
+透過 symbolic-link ancestor 在另一份 state tree 建立 directory 或 `policy.lock`。
+
+【實際完成工作】所有 mutating CLI command 現在在 `mkdir`、lock acquisition 和 SQLite
+open 前共用 state-path identity validator。`linked-parent/state` 因此立即拒絕；existing
+state 的 direct/ancestor link、database link/non-regular path 和 schema refusal 均未放寬。
+新增 regression 建立 empty target parent，驗證 detect-only ingest refusal 後其中沒有 state
+directory、lock 或 database。
+
+【測試與驗收證據】Windows immutable run `20261207T074826Z-87d3a29cd49b` PASS：65 tests，
+60 PASS、5 platform skips；raw SHA-256
+`938fed938520a4543cab2b796b346b663feeb8ec49dfeae6334497a45e68686f`。證據僅涵蓋 offline
+SQLite/mock-firewall state-path identity，不是 real iptables、runtime detection 或 actual
+blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
+rollout；TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-07：policy database parent-path identity 拒絕
 
 【本次目標】確保直接使用 policy `Engine` 的寫入路徑也不會經由 symbolic-link parent

@@ -30,7 +30,8 @@
 - Kernel 編譯的 BTF 因缺少 vmlinux/pahole 被略過；模組 .ko 已建立，
   警告留存。這不代表動態核心分析或模組載入已成功。
 - V2 CLI 及交易式規則 engine 已實作；`status` 只會在完整 V2 schema 與 requested
-  config fingerprint/mode 一致、state root/既有 parent/database 都不經 symbolic link 且
+  config fingerprint/mode 一致、state root/既有 parent/database 都不經 symbolic link，且
+  detect-only writer 會在建立 state directory 或 lock 前驗證此邊界，
   database 為一般檔時讀取 local SQLite，並明示非 live firewall；它不是
   dashboard、authenticated health service 或 packet-blocking evidence。舊高風險 shell
   命令部分退休，live installer、完整卸載、UI/Dashboard、最終書審報告尚未完成。

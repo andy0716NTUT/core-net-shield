@@ -56,6 +56,9 @@
 - existing `policy.sqlite3` 亦只在離線回歸驗證一般檔及 caller-selected parent-path
   symbolic-link pre-open refusal；directory、device 或其他特殊路徑會 fail closed，未驗證
   live filesystem-permission、adapter 或 rollout 行為。
+- `policy.lock` 也僅以離線回歸驗證既存 symlink／非一般檔案（directory、FIFO、device）
+  在開啟前 fail closed；此界線不是 live filesystem-permission、adapter、rollout 或
+  cross-platform lock-semantics 驗收。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

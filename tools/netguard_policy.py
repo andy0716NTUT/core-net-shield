@@ -121,6 +121,11 @@ def main(argv=None):
         lock = args.state_dir / "policy.lock"
         if lock.is_symlink():
             raise PolicyError("state lock symlink refused")
+        # A durable policy lock must be a regular file.  Do not hand a FIFO,
+        # device, or other special path to ``open``: it may block or have
+        # platform-specific side effects before the process lock is acquired.
+        if lock.exists() and not stat.S_ISREG(lock.lstat().st_mode):
+            raise PolicyError("state lock must be a regular file")
         with acquire(lock):
             engine = Engine(args.state_dir / "policy.sqlite3", policy, Iptables(policy) if args.apply else None)
             outcome = {}

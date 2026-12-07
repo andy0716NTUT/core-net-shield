@@ -1,5 +1,24 @@
 # NetGuard Engineering Log
 
+## 2026-12-07：policy lock 特殊檔案 pre-open 拒絕
+
+【本次目標】避免既存 `policy.lock` 為 directory、FIFO、device 或其他特殊檔時，
+被交給 lock helper 的 `open`，造成平台相依行為或等待，且不得先開啟 SQLite state。
+
+【實際完成工作】mutating policy CLI 現在在 symlink check 後以 `lstat` 要求既存 lock
+為一般檔案；正常一般檔 lock 的 OS serialization 行為保持不變。新增 detect-only
+regression，以 directory 當作 lock，確認明確 refusal、lock 未被改寫且不建立
+`policy.sqlite3`。
+
+【測試與驗收證據】Windows immutable run `20261207T124603Z-b1d7c61cce6f` PASS：66 tests，
+60 PASS、5 platform skips；raw SHA-256
+`f28150304d1842f716bf81e69d493b424131b0ef557edff2e217a503560e8736`。證據僅涵蓋 offline
+SQLite/mock-firewall lock-path identity，不是 real iptables、runtime detection 或 actual
+blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
+rollout；TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-07：detect-only state path 在 lock 建立前拒絕
 
 【本次目標】確保 detect-only CLI 不會在 `Engine` 的 database parent-path refusal 之前，

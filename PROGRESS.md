@@ -1,5 +1,19 @@
 # NetGuard 工程進度
 
+## 本輪：policy lock 特殊檔案 pre-open 拒絕
+
+- `netguard_policy` 現在在取得 `policy.lock` 前，除了既有 symlink refusal 外，
+  也只接受既存一般檔案。directory、FIFO、device 或其他特殊 lock path 因此不會被
+  `open` 交給平台處理或造成等待；拒絕時不開啟／建立 SQLite database。
+- Windows immutable run `20261207T124603Z-b1d7c61cce6f` PASS：66 tests＝60 pass＋
+  5 platform skips，raw SHA-256
+  `f28150304d1842f716bf81e69d493b424131b0ef557edff2e217a503560e8736`。新增 regression
+  將 `policy.lock` 設成 directory，確認 detect-only ingest fail closed 且無
+  `policy.sqlite3`。範圍是 offline SQLite/mock-firewall lock-path identity，
+  不是 real iptables、runtime detection 或 actual blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
+  rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：detect-only state 路徑在 lock 前拒絕
 
 - `netguard_policy` 現在在任何 state directory 建立或 `policy.lock` 寫入前，對所有

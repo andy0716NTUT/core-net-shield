@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, alert/rotation regular-file and policy-database parent-path/regular-file refusal, pre-lock detect-only state ancestor-path refusal, legacy-state schema refusal, reviewed no-conversion migration procedure, readonly status state-identity/ancestor-path validation and temporary-ban deadline non-shortening under backward clock fault injection; threat model, isolated real-iptables validation specification and controlled-rollout preflight prepared, live acceptance pending",
+  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, alert/rotation regular-file and policy-database parent-path/regular-file refusal, pre-lock detect-only state ancestor-path refusal, regular-file policy-lock refusal, legacy-state schema refusal, reviewed no-conversion migration procedure, readonly status state-identity/ancestor-path validation and temporary-ban deadline non-shortening under backward clock fault injection; threat model, isolated real-iptables validation specification and controlled-rollout preflight prepared, live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-07T15:48:29+08:00",
+  "updated_at": "2026-12-07T20:46:13+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "10eae683e274ff640af4abe09e460d37fadfb13d",
@@ -104,6 +104,7 @@
     "policy_database_regular_file_refusal": "results/processed/20261206T214901Z-15e8883813ae/summary.json",
     "policy_database_parent_path_refusal": "results/processed/20261207T024700Z-0d7fe651b3ff/summary.json",
     "policy_detect_only_state_path_refusal": "results/processed/20261207T074826Z-87d3a29cd49b/summary.json",
+    "policy_lock_regular_file_refusal": "results/processed/20261207T124603Z-b1d7c61cce6f/summary.json",
     "policy_database_regular_file_refusal_failures": [
       "results/processed/20261206T214825Z-77462ec3f3d3/summary.json",
       "results/processed/20261206T214849Z-79bf2ea4d672/summary.json"
@@ -168,6 +169,7 @@
     "policy_database_file": "an existing policy.sqlite3 must be a regular non-symlink file before SQLite opens it; directory/special-file refusal preserves the unexpected path in offline tests",
     "policy_database_parent_path": "Engine rejects any symbolic-link parent of the caller-selected policy database path before SQLite open or bootstrap; the Windows directory-link integration regression remains a platform skip",
     "detect_only_state_path": "Mutating CLI commands reject a caller-selected state directory or existing parent symbolic link before mkdir, policy.lock creation or SQLite open; the directory-link preservation regression is a platform skip on this Windows sandbox",
+    "policy_lock_file": "Mutating CLI commands reject an existing symbolic-link or non-regular policy.lock before it is opened or locked; Windows offline regression verifies a directory lock refusal with no SQLite database creation",
     "legacy_state_schema": "unknown, partial, or column-incompatible existing SQLite schemas are refused before V2 table creation; no automatic legacy conversion or live migration acceptance",
     "readonly_status": "requires a directory state root with no symbolic-link ancestor, a regular non-symlink database, complete V2 schema and matching persisted policy fingerprint/mode before reporting local SQLite state; never claims live firewall state",
     "event_deadline_clock_consistency": "each accepted event uses one wall-clock sample for both its ledger timestamp and temporary expiry; a later enforcement event cannot shorten an existing temporary expiry when wall clock moves backwards; long-duration/cross-restart clock changes remain unverified",

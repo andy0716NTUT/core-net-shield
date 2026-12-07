@@ -665,6 +665,25 @@ class ConfigurationAndCLITests(unittest.TestCase):
             self.assertIn("state directory is not a directory", stderr.getvalue())
             self.assertEqual(state_file.read_text(), "not a state directory")
 
+    def test_detect_only_cli_refuses_non_regular_lock_before_opening_database(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            alerts = base / "alerts.jsonl"
+            alerts.write_text(json.dumps(event("e", "198.51.100.1", "port_activity")) + "\n")
+            state = base / "state"
+            state.mkdir()
+            lock = state / "policy.lock"
+            lock.mkdir()
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(state),
+                                       "ingest", "--alerts", str(alerts)]), 2)
+            self.assertIn("state lock must be a regular file", stderr.getvalue())
+            self.assertTrue(lock.is_dir())
+            self.assertFalse((state / "policy.sqlite3").exists())
+
     def test_real_process_policy_lock_skips_without_creating_db(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

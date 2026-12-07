@@ -135,8 +135,8 @@
     "status": "PASS",
     "engineering_commit": "3892e44c9a740152079de69256a9a18be887e38d",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "PENDING_PUSH",
-    "checkpoint_note": "Regular-file policy-lock refusal engineering commit ready for push; remote readback pending this run.",
+    "remote_sha_verified": "ad64b8b930ca054bcb0bbc53326ca15f988136d8",
+    "checkpoint_note": "Regular-file policy-lock refusal engineering commit and documentation checkpoint pushed; remote readback matched checkpoint ad64b8b930ca054bcb0bbc53326ca15f988136d8.",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
     "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42"

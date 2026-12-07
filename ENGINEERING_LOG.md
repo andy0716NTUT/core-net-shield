@@ -20,6 +20,9 @@ blocking。
 【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
 rollout；TS1 和 isolated real-adapter blockers 不變。
 
+【Git Commit】工程 commit `10eae683e274ff640af4abe09e460d37fadfb13d` 已 push 至
+`origin/codex/netguard-engineering-v2`；checkpoint 與 remote readback 將於本輪收尾保存。
+
 ## 2026-12-07：policy database parent-path identity 拒絕
 
 【本次目標】確保直接使用 policy `Engine` 的寫入路徑也不會經由 symbolic-link parent

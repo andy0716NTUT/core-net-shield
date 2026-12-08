@@ -111,6 +111,12 @@ symlink、目錄、device 或其他特殊檔在讀取前拒絕，拒絕不建立
 開啟後會再次以 descriptor 檢查檔案類型；這是離線 input-boundary control，並非
 live alert pipeline acceptance。全專案 rollback 另需 `--confirm`。
 
+策略設定檔同樣是決定 durable state 與（僅在明確 `--apply` 時）rule intent 的輸入：
+CLI 只會讀取呼叫者直接指定的 regular、non-symlink file，並在開啟後再次以
+descriptor 驗證檔案類型。目錄、FIFO、device 與 symbolic link 一律在任何 state
+directory、lock 或 SQLite mutation 前拒絕。此項只有離線 regression，不能替代
+live configuration ownership、deployment 或 rollout acceptance。
+
 同一 pre-open 原則也適用於既存 `policy.sqlite3`：symlink、directory、device 或其他
 非一般檔一律拒絕，不能交由 SQLite 作平台相依的開檔／錯誤處理。不存在的 database
 仍可建立全新 V2 state；既存 state 先通過一般檔與 schema/fingerprint boundary，才可能

@@ -12,7 +12,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from netguard.policy import Engine, Policy, PolicyError, ipv4, readonly_status, strict_json
+from netguard.policy import (Engine, Policy, PolicyError, ipv4, readonly_status,
+                             require_regular_file, strict_json)
 from netguard.firewall import Iptables
 from tools.engineering_lock import acquire, BusyError
 
@@ -47,6 +48,26 @@ def readonly_state_path(path):
         raise PolicyError("state directory is not a directory")
 
 
+def load_policy_config(path):
+    """Read only a regular, directly selected configuration file.
+
+    Policy controls durable-state and (when explicitly selected) live-rule
+    decisions.  Refuse a link or special file before opening it, then verify
+    the acquired descriptor as well so a replacement cannot make the CLI
+    consume a FIFO, device, or directory.
+    """
+    if path.is_symlink():
+        raise PolicyError("policy configuration symlink refused")
+    require_regular_file(path, "policy configuration")
+    with path.open("rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise PolicyError("policy configuration must be a regular file")
+        try:
+            return Policy.parse(strict_json(handle.read().decode("utf-8", "strict")))
+        except UnicodeError as exc:
+            raise PolicyError("policy configuration is not valid UTF-8") from exc
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -67,7 +88,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     engine = None
     try:
-        policy = Policy.parse(strict_json(args.config.read_text(encoding="utf-8")))
+        policy = load_policy_config(args.config)
         if args.command == "status":
             # This is a trust boundary even though status only opens SQLite in
             # read-only mode.  Do not let a caller silently redirect the

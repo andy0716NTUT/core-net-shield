@@ -321,6 +321,17 @@
 不使用 Bridge。每次先取得 OS 鎖，完成 checkpoint、測試、秘密檢查與 Git
 同步後再釋放；電腦／桌面應用需運作，不保證額度恢復或未來觸發必然成功。
 
+## 本輪：Policy configuration input boundary
+
+- CLI 現拒絕 policy configuration 的 symbolic link、目錄與其他非一般檔，且在
+  開啟後再次以 descriptor 驗證；拒絕發生在建立 state directory、policy lock 或
+  SQLite state 前。這是 offline CLI hardening，不是 live path-permission、adapter、
+  rollout 或 packet-blocking acceptance。
+- Immutable Windows run `20261208T181734Z-8c99fb441408` PASS：69 tests（62 PASS、
+  7 platform skips），raw SHA-256
+  `0eb8791234dc4a27eb7cf601437658ee32b06cdc1556e3ee36bfe2c160045094`。沒有 Azure/SSH、
+  module load、iptables/firewall mutation、cron、service 或 rollout。
+
 本輪工程提交 `4e8443710c32383d4445817b917e7bcf53fcba81` 已 push 並讀回遠端 SHA 一致。
 後續僅 checkpoint 文件提交；最新 HEAD 由 git log 取得。
 

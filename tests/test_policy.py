@@ -545,6 +545,35 @@ class ConfigurationAndCLITests(unittest.TestCase):
         with self.assertRaises(PolicyError):
             strict_json('{"mode":"detect_only","mode":"enforce"}')
 
+    def test_cli_refuses_special_policy_config_before_state_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config-directory"
+            config.mkdir()
+            state = base / "state"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(state), "reconcile"]), 2)
+            self.assertIn("policy configuration must be a regular file", stderr.getvalue())
+            self.assertFalse(state.exists())
+
+    def test_cli_refuses_policy_config_symlink_before_state_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            target = base / "config.json"
+            target.write_text('{"mode":"detect_only"}')
+            config = base / "linked-config.json"
+            try:
+                config.symlink_to(target)
+            except OSError as exc:
+                self.skipTest("file symlinks unavailable: " + str(exc))
+            state = base / "state"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(state), "reconcile"]), 2)
+            self.assertIn("policy configuration symlink refused", stderr.getvalue())
+            self.assertFalse(state.exists())
+
     def test_detect_only_cli_and_readonly_status(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

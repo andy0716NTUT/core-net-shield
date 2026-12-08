@@ -722,3 +722,25 @@ specification 進行 Stage A read-only snapshot；否則繼續不重複既有證
 diff check 與 125 個 publishable files 的 heuristic public-artifact scan PASS；這不是
 秘密安全保證。未加入 raw/private evidence、host inventory、management addresses 或 key material；
 沒有 main push、force push 或 merge。
+
+## 2026-12-09：Policy configuration regular-file boundary
+
+【本次目標】避免 CLI 在任何 state mutation 前直接開啟 symbolic-link 或 special-file
+policy configuration，而使 durable policy intent 來自未經檢查的輸入或陷入 FIFO/device 行為。
+
+【實際完成工作】新增 `load_policy_config`：先拒絕 direct symlink，要求 regular file，
+開啟後再以 descriptor 確認 regular type，才做 UTF-8/strict JSON/policy parsing。新增目錄
+及 symlink configuration regressions，拒絕時不建立 state directory、`policy.lock` 或 SQLite DB。
+
+【測試與驗收證據】Immutable Windows run `20261208T181734Z-8c99fb441408` PASS：69 tests，
+62 PASS、7 platform skips，raw SHA-256
+`0eb8791234dc4a27eb7cf601437658ee32b06cdc1556e3ee36bfe2c160045094`。範圍僅 offline
+SQLite/mock-firewall/CLI input-boundary regression，不是 real iptables、runtime detection、
+live configuration ownership、rollout 或 packet blocking PASS。
+
+【已知問題及限制】沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service
+或 policy rollout。TS1、isolated real-adapter 和 controlled rollout blockers 不變。
+
+【下一步】僅在 operator 提供已驗證 no-egress isolated environment 時依
+isolated-iptables specification 進行 Stage A read-only snapshot；否則持續 bounded offline
+hardening，不重跑未變動 source 的有效 evidence。

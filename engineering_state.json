@@ -6,7 +6,7 @@
   "updated_at": "2026-12-09T02:17:56+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
+  "last_completed_commit": "ef9671c3381100e25920c5637a117783dc47acda",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -135,10 +135,11 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
+    "engineering_commit": "ef9671c3381100e25920c5637a117783dc47acda",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
-    "checkpoint_note": "Private detect-only state-directory creation engineering commit pushed; remote readback matched 8fd9721c6e35e0c451444b58f2141d30c442bf16. Final state checkpoint pending this run.",
+    "remote_sha_verified": "ef9671c3381100e25920c5637a117783dc47acda",
+    "checkpoint_note": "Policy configuration regular-file engineering commit pushed; remote readback matched ef9671c3381100e25920c5637a117783dc47acda. Final state checkpoint pending this run.",
+    "policy_configuration_regular_file_refusal_commit": "ef9671c3381100e25920c5637a117783dc47acda",
     "state_directory_permissions_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",

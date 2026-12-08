@@ -744,3 +744,11 @@ live configuration ownership、rollout 或 packet blocking PASS。
 【下一步】僅在 operator 提供已驗證 no-egress isolated environment 時依
 isolated-iptables specification 進行 Stage A read-only snapshot；否則持續 bounded offline
 hardening，不重跑未變動 source 的有效 evidence。
+
+### Policy configuration boundary Git checkpoint（2026-12-09T02:18:00+08:00）
+
+工程 commit `ef9671c3381100e25920c5637a117783dc47acda` 已 push，並以
+`git ls-remote` 讀回 `origin/codex/netguard-engineering-v2` 相同 SHA。JSON parse、
+diff check 與 134 個 publishable files 的 heuristic public-artifact scan PASS；這不是
+秘密安全保證。未加入 raw/private evidence、host inventory、management addresses 或 key material；
+沒有 main push、force push 或 merge。

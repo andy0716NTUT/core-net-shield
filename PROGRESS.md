@@ -1,5 +1,20 @@
 # NetGuard 工程進度
 
+## 本輪：detect-only 新 state 目錄私有權限時序
+
+- `netguard_policy` 現在在建立新的 detect-only state directory **前**先設定
+  `umask 077`；先前只在建立目錄後設定，呼叫端若帶有寬鬆 umask，可能留下可讀的
+  durable state tree。既有 state 不會被 chmod 或改寫，live apply 的既有 root-owned
+  path checks 亦不變。
+- Windows immutable run `20261208T131601Z-e22b50d488bc` PASS：67 tests＝61 pass＋
+  6 platform skips，raw SHA-256
+  `4333eca2eed29ecb0ec43d036ecfef9c6543f08c5adf7f022617a88b4e9f6854`。新增 POSIX
+  regression 以 permissive umask 建立 state，驗證最後 mode 為 `0700`；Windows
+  正確標為 permission-bit platform skip。範圍是 offline SQLite/mock-firewall
+  state-directory creation，不是 real iptables、runtime detection 或 actual blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 policy
+  rollout；預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：policy lock 特殊檔案 pre-open 拒絕
 
 - `netguard_policy` 現在在取得 `policy.lock` 前，除了既有 symlink refusal 外，

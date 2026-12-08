@@ -116,8 +116,14 @@ def main(argv=None):
                 if not policy.protected(source):
                     raise PolicyError("current SSH management source missing from protected_sources")
         else:
+            # The state directory itself is durable policy evidence.  Set the
+            # restrictive mask before creating it; setting it only before the
+            # lock/database open would leave a newly-created directory with
+            # the caller's potentially permissive umask.
+            os.umask(0o077)
             args.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        os.umask(0o077)
+        if args.apply:
+            os.umask(0o077)
         lock = args.state_dir / "policy.lock"
         if lock.is_symlink():
             raise PolicyError("state lock symlink refused")

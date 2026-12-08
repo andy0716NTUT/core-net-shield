@@ -1,5 +1,24 @@
 # NetGuard Engineering Log
 
+## 2026-12-08：detect-only 新 state 目錄私有權限時序
+
+【本次目標】避免 detect-only CLI 在呼叫端使用寬鬆 umask 時，先建立可讀取的持久
+state directory，之後才限制 lock/database 的建立權限。
+
+【實際完成工作】將 `umask 077` 移到 detect-only `mkdir` 之前，因此新 state directory
+及其後 lock/database 均受同一私有遮罩保護；既有 state directory 不會被 chmod 或重寫，
+live apply 的 root-owned path checks 未改變。新增 POSIX regression，在暫時 permissive
+umask 下執行 reconcile，驗證新 state mode 為 `0700`。
+
+【測試與驗收證據】Windows immutable run `20261208T131601Z-e22b50d488bc` PASS：67 tests，
+61 PASS、6 platform skips；raw SHA-256
+`4333eca2eed29ecb0ec43d036ecfef9c6543f08c5adf7f022617a88b4e9f6854`。POSIX mode-bit
+assertion 在 Windows 正確 skip。證據僅涵蓋 offline SQLite/mock-firewall state-directory
+creation，不是 real iptables、runtime detection 或 actual blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 policy
+rollout；TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-07：policy lock 特殊檔案 pre-open 拒絕
 
 【本次目標】避免既存 `policy.lock` 為 directory、FIFO、device 或其他特殊檔時，

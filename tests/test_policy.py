@@ -2,6 +2,7 @@ import contextlib
 from dataclasses import asdict
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sqlite3
@@ -683,6 +684,20 @@ class ConfigurationAndCLITests(unittest.TestCase):
             self.assertIn("state lock must be a regular file", stderr.getvalue())
             self.assertTrue(lock.is_dir())
             self.assertFalse((state / "policy.sqlite3").exists())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits required")
+    def test_detect_only_cli_creates_private_state_directory_under_permissive_umask(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            state = base / "new-state"
+            previous_umask = os.umask(0)
+            try:
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(state), "reconcile"]), 0)
+            finally:
+                os.umask(previous_umask)
+            self.assertEqual(state.stat().st_mode & 0o777, 0o700)
 
     def test_real_process_policy_lock_skips_without_creating_db(self):
         with tempfile.TemporaryDirectory() as temp:

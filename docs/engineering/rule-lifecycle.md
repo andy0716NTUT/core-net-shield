@@ -37,6 +37,11 @@ DELETE journal；資料庫限制 8192 pages（新 DB 預設約 32 MiB），來�
 此項以小型實際 SQLite page quota 的離線故障注入驗證，不代表 real filesystem-full
 或 live firewall quota recovery。
 
+對新的 detect-only state directory，CLI 會先設定 `umask 077` 才執行 `mkdir`，使
+directory、lock 與 SQLite state 不會因呼叫端預設 umask 過寬而建立為 group/world-readable。
+既有 state 不會被此路徑 chmod 或修補；POSIX mode-bit 行為目前只有離線 regression，
+不是 live path-permission、adapter 或 rollout acceptance。
+
 audit 另採有界保留（4096 筆）。超過上限時只會在同一 SQLite transaction
 移除最舊 audit rows，並累加 `audit_pruned_count` 與鏈式 SHA-256
 `audit_pruned_hash`；event ledger、cursor、ban desired/applied state 絕不因 quota

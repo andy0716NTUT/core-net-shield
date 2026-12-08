@@ -59,6 +59,9 @@
 - `policy.lock` 也僅以離線回歸驗證既存 symlink／非一般檔案（directory、FIFO、device）
   在開啟前 fail closed；此界線不是 live filesystem-permission、adapter、rollout 或
   cross-platform lock-semantics 驗收。
+- 新 detect-only state directory 會在 `umask 077` 下建立，POSIX regression 驗證
+  mode `0700`；Windows permission-bit case 正確 skip。這不是 existing-state repair、
+  live filesystem-permission、adapter 或 rollout 驗收。
 - 官方 Automation 已建立、讀回；未來實際觸發仍未觀察。需桌面與電腦
   運作，不保證額度恢復；鎖限制同一 Windows 工作區的有效開發者，不能
   當作跨機器／跨 Windows+WSL 的分散式鎖。

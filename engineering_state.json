@@ -3,10 +3,10 @@
   "status": "ACTIVE",
   "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, alert/rotation regular-file and policy-database parent-path/regular-file refusal, pre-lock detect-only state ancestor-path refusal, regular-file policy-lock refusal, private new-state directory creation, legacy-state schema refusal, reviewed no-conversion migration procedure, readonly status state-identity/ancestor-path validation and temporary-ban deadline non-shortening under backward clock fault injection; threat model, isolated real-iptables validation specification and controlled-rollout preflight prepared, live acceptance pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-08T21:16:27+08:00",
+  "updated_at": "2026-12-08T21:17:45+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "3892e44c9a740152079de69256a9a18be887e38d",
+  "last_completed_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -134,10 +134,11 @@
   },
   "git_sync": {
     "status": "PASS",
-    "engineering_commit": "3892e44c9a740152079de69256a9a18be887e38d",
+    "engineering_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "ad64b8b930ca054bcb0bbc53326ca15f988136d8",
-    "checkpoint_note": "Regular-file policy-lock refusal engineering commit and documentation checkpoint pushed; remote readback matched checkpoint ad64b8b930ca054bcb0bbc53326ca15f988136d8.",
+    "remote_sha_verified": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
+    "checkpoint_note": "Private detect-only state-directory creation engineering commit pushed; remote readback matched 8fd9721c6e35e0c451444b58f2141d30c442bf16. Final state checkpoint pending this run.",
+    "state_directory_permissions_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
     "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42"

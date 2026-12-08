@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from netguard.policy import (Engine, Policy, PolicyError, ipv4, readonly_status,
-                             require_regular_file, strict_json)
+                             open_regular_file, strict_json)
 from netguard.firewall import Iptables
 from tools.engineering_lock import acquire, BusyError
 
@@ -56,12 +56,7 @@ def load_policy_config(path):
     the acquired descriptor as well so a replacement cannot make the CLI
     consume a FIFO, device, or directory.
     """
-    if path.is_symlink():
-        raise PolicyError("policy configuration symlink refused")
-    require_regular_file(path, "policy configuration")
-    with path.open("rb") as handle:
-        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            raise PolicyError("policy configuration must be a regular file")
+    with open_regular_file(path, "policy configuration") as handle:
         try:
             return Policy.parse(strict_json(handle.read().decode("utf-8", "strict")))
         except UnicodeError as exc:

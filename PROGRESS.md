@@ -1,5 +1,18 @@
 # NetGuard 工程進度
 
+## 本輪：policy input check/open 身分綁定
+
+- `netguard_policy` 的 policy config、policy engine 的 alert source 與 rotation predecessor
+  現在會把 pre-open `lstat` 的 device/inode 與 opened descriptor 的 `fstat` 比對；若一般
+  檔在兩者之間被替換（包括指向另一個一般檔的連結替換），即 fail closed。config refusal
+  發生在 state directory、lock 或 SQLite state 建立前；alert refusal 不寫 event 或 cursor。
+- Windows immutable run `20261208T231934Z-3025a24176e0` PASS：71 tests、7 platform
+  skips，raw SHA-256 `c3a9123ee07d66d3c0a885e9c590b3d4a6be835985a4aa37c710a5edcb7c9679`。
+  新增 config 與 alert replacement mocks。範圍是 offline SQLite/mock-firewall input
+  identity，不是 live filesystem ownership、real iptables、runtime detection 或 blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 rollout；
+  預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：detect-only 新 state 目錄私有權限時序
 
 - `netguard_policy` 現在在建立新的 detect-only state directory **前**先設定

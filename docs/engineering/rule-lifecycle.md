@@ -108,12 +108,14 @@ ssh_ports 包含 22。設定每個實際使用的管理 port/source，勿依賴 
 SSH_CONNECTION。管理來源必須顯式列出；範例 CIDR 是保留測試位址，不能當真實配置。
 live alert input 也須受 root 路徑保護，且 ingest 與 `--drain-from` 都只接受一般檔案：
 symlink、目錄、device 或其他特殊檔在讀取前拒絕，拒絕不建立或推進 cursor。
-開啟後會再次以 descriptor 檢查檔案類型；這是離線 input-boundary control，並非
+開啟後會再次以 descriptor 檢查檔案類型及與 pre-open device/inode 相同，替換成另一
+一般檔亦 fail closed；這是離線 input-boundary control，並非
 live alert pipeline acceptance。全專案 rollback 另需 `--confirm`。
 
 策略設定檔同樣是決定 durable state 與（僅在明確 `--apply` 時）rule intent 的輸入：
 CLI 只會讀取呼叫者直接指定的 regular、non-symlink file，並在開啟後再次以
-descriptor 驗證檔案類型。目錄、FIFO、device 與 symbolic link 一律在任何 state
+descriptor 驗證檔案類型與 pre-open device/inode 身分。目錄、FIFO、device、symbolic
+link 與 check/open 間替換一律在任何 state
 directory、lock 或 SQLite mutation 前拒絕。此項只有離線 regression，不能替代
 live configuration ownership、deployment 或 rollout acceptance。
 

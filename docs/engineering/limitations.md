@@ -52,9 +52,11 @@
   不會縮短既有 deadline（取既有與候選值的較晚者），但這不是 monotonic clock、
   clock-discipline 或 live expiry acceptance。
 - alert ingest 只在離線回歸中驗證一般檔案與 symlink／目錄拒絕；FIFO、device 等
-  特殊檔在開啟前 fail closed，未做 live producer/path-permission acceptance。
-- policy configuration 只在離線回歸驗證 caller-selected regular non-symlink file 與
-  開啟後 descriptor type refusal；目錄等特殊 config 在 state mutation 前 fail closed，
+  特殊檔及 check/open 間的 device/inode 身分替換均 fail closed，未做 live
+  producer/path-permission acceptance。
+- policy configuration 只在離線回歸驗證 caller-selected regular non-symlink file、
+  開啟後 descriptor type 與 pre-open device/inode identity refusal；目錄等特殊 config
+  或 check/open 間替換在 state mutation 前 fail closed，
   但未做 live configuration ownership、deployment 或 rollout acceptance。
 - existing `policy.sqlite3` 亦只在離線回歸驗證一般檔及 caller-selected parent-path
   symbolic-link pre-open refusal；directory、device 或其他特殊路徑會 fail closed，未驗證

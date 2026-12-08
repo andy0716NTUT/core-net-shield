@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
+from contextlib import contextmanager
 import hashlib
 import ipaddress
 import json
@@ -43,6 +44,32 @@ def require_regular_file(path, label):
     mode = path.lstat().st_mode
     if not statmod.S_ISREG(mode):
         raise PolicyError(label + " must be a regular file")
+
+
+@contextmanager
+def open_regular_file(path, label):
+    """Bind a direct regular-file check to the descriptor actually consumed."""
+    try:
+        expected = path.lstat()
+    except OSError as exc:
+        raise PolicyError(label + " cannot be inspected") from exc
+    if statmod.S_ISLNK(expected.st_mode):
+        raise PolicyError(label + " symlink refused")
+    if not statmod.S_ISREG(expected.st_mode):
+        raise PolicyError(label + " must be a regular file")
+    try:
+        handle = path.open("rb")
+    except OSError as exc:
+        raise PolicyError(label + " cannot be opened") from exc
+    try:
+        opened = __import__("os").fstat(handle.fileno())
+        if not statmod.S_ISREG(opened.st_mode):
+            raise PolicyError(label + " must be a regular file")
+        if (opened.st_dev, opened.st_ino) != (expected.st_dev, expected.st_ino):
+            raise PolicyError(label + " changed while opening")
+        yield handle
+    finally:
+        handle.close()
 
 
 def require_unlinked_database_path(path):
@@ -316,10 +343,8 @@ class Engine:
             raise PolicyError("alert symlink refused")
         require_regular_file(source, "alert source")
         stream = str(source.resolve())
-        with source.open("rb") as handle:
+        with open_regular_file(source, "alert source") as handle:
             source_stat = __import__("os").fstat(handle.fileno())
-            if not statmod.S_ISREG(source_stat.st_mode):
-                raise PolicyError("alert source must be a regular file")
             identity = str(source_stat.st_dev) + ":" + str(source_stat.st_ino)
             old = self.db.execute("SELECT * FROM cursors WHERE stream=?", (stream,)).fetchone()
             offset, generation = (old["offset"], old["generation"]) if old else (0, uuid.uuid4().hex)
@@ -335,10 +360,8 @@ class Engine:
                 require_regular_file(drain_from, "rotation drain source")
                 if not old or not changed:
                     raise PolicyError("rotation drain requires a changed stream with a saved cursor")
-                with drain_from.open("rb") as prior:
+                with open_regular_file(drain_from, "rotation drain source") as prior:
                     prior_stat = __import__("os").fstat(prior.fileno())
-                    if not statmod.S_ISREG(prior_stat.st_mode):
-                        raise PolicyError("rotation drain source must be a regular file")
                     prior_identity = str(prior_stat.st_dev) + ":" + str(prior_stat.st_ino)
                     if prior_identity != old["identity"]:
                         raise PolicyError("rotation drain inode does not match saved cursor")

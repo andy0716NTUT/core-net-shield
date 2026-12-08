@@ -205,6 +205,20 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.engine.status()["event_count"], 0)
         self.assertEqual(self.engine.db.execute("SELECT count(*) FROM cursors").fetchone()[0], 0)
 
+    def test_ingest_refuses_alert_replacement_between_check_and_open(self):
+        self.write(self.sample())
+        replacement = self.root / "replacement.jsonl"
+        replacement.write_text(json.dumps(self.sample("replacement")) + "\n")
+        original_open = Path.open
+
+        def replace_alert(path, *args, **kwargs):
+            return original_open(replacement if path == self.alerts else path, *args, **kwargs)
+
+        with patch.object(Path, "open", replace_alert), self.assertRaisesRegex(PolicyError, "alert source changed while opening"):
+            self.engine.ingest(self.alerts)
+        self.assertEqual(self.engine.status()["event_count"], 0)
+        self.assertEqual(self.engine.db.execute("SELECT count(*) FROM cursors").fetchone()[0], 0)
+
     def test_existing_non_regular_policy_database_is_refused_before_sqlite_open(self):
         self.engine.close()
         database = self.root / "state.sqlite3"
@@ -572,6 +586,25 @@ class ConfigurationAndCLITests(unittest.TestCase):
             with contextlib.redirect_stderr(stderr):
                 self.assertEqual(main(["--config", str(config), "--state-dir", str(state), "reconcile"]), 2)
             self.assertIn("policy configuration symlink refused", stderr.getvalue())
+            self.assertFalse(state.exists())
+
+    def test_cli_refuses_config_replacement_between_check_and_open_before_state_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "config.json"
+            config.write_text('{"mode":"detect_only"}')
+            replacement = base / "replacement.json"
+            replacement.write_text('{"mode":"detect_only","block_seconds":60}')
+            state = base / "state"
+            original_open = Path.open
+
+            def replace_config(path, *args, **kwargs):
+                return original_open(replacement if path == config else path, *args, **kwargs)
+
+            stderr = io.StringIO()
+            with patch.object(Path, "open", replace_config), contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(config), "--state-dir", str(state), "reconcile"]), 2)
+            self.assertIn("policy configuration changed while opening", stderr.getvalue())
             self.assertFalse(state.exists())
 
     def test_detect_only_cli_and_readonly_status(self):

@@ -1,5 +1,23 @@
 # NetGuard Engineering Log
 
+## 2026-12-09：policy input check/open 身分綁定
+
+【本次目標】避免 config、alert source 或 rotation predecessor 在 pre-open regular-file
+檢查後被替換，卻仍由後續 `open` 消費另一個一般檔。
+
+【實際完成工作】新增共享 regular-file opener，保留 pre-open `lstat` 的 device/inode，
+再要求 opened descriptor 的 `fstat` 為相同一般檔。config、alert 與 drain predecessor
+皆使用它；config refusal 仍早於任何 state mutation，alert refusal 保留 event/cursor。
+
+【測試與驗收證據】Windows immutable run `20261208T231934Z-3025a24176e0` PASS：71 tests、
+7 platform skips；raw SHA-256 `c3a9123ee07d66d3c0a885e9c590b3d4a6be835985a4aa37c710a5edcb7c9679`。
+替換 mock regressions 分別驗證 config 無 state creation、alert 無 event/cursor mutation。
+證據僅為 offline SQLite/mock-firewall input identity，不是 real iptables、runtime detection
+或 actual blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 rollout；
+TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-08：detect-only 新 state 目錄私有權限時序
 
 【本次目標】避免 detect-only CLI 在呼叫端使用寬鬆 umask 時，先建立可讀取的持久

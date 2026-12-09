@@ -838,3 +838,12 @@ source-only packaging helper 另提供可重現 bundle，無 SSH／秘密處理�
 policy_engine key 而未寫入，已改用既有 rules_engine schema；沒有重跑遠端測試。
 下一步不重跑已有效 A-D，保留 host rollout 與 module no-load gates，持續處理完整
 detach／獨立 runtime/recovery 驗收需求。
+
+### 本地 VM acceptance Git checkpoint（2026-12-09T13:11:55+08:00）
+
+工程 commit `be215b6c529e4ea51e296fac2fdda36f9bbea093` 已正常 push 至 `codex/netguard-engineering-v2`，
+`git ls-remote` 讀回 SHA 完全一致。151 publishable files 的 heuristic secret scan、
+staged diff check、public JSON parse 與 source-only bundle member/hash smoke PASS；
+heuristic scan 不構成秘密安全保證。原始 evidence、console images、host key inventories
+與管理位址僅在 ignored local。沒有 main push、force push 或 merge。此 docs checkpoint
+只記錄上述已驗證工程提交；不改變任何實驗結論或 remote runtime state。

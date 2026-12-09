@@ -3,10 +3,10 @@
   "status": "ACTIVE",
   "phase": "Local VMware staging accepted (Linux 72/72 per VM, Server matching-header build/C sanitizers); isolated no-egress iptables-nft A-D accepted; host rollout, module runtime, packet behavior, legacy backend and complete detach/uninstall pending; Azure TS1 operator blocked; prior offline hardening retained",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-09T13:09:43+08:00",
+  "updated_at": "2026-12-09T13:11:55+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "6e86915",
+  "last_completed_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -142,17 +142,18 @@
     "N8": "PENDING: final engineering report"
   },
   "git_sync": {
-    "status": "PENDING",
-    "engineering_commit": "6e86915",
+    "status": "PASS",
+    "engineering_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "6e86915",
-    "checkpoint_note": "Local VMware staging and isolated nf_tables A-D evidence saved; engineering commit and remote readback pending current run.",
+    "remote_sha_verified": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
+    "checkpoint_note": "Local VMware staging and isolated nf_tables A-D engineering commit pushed and read back exactly; subsequent docs checkpoint records this verification.",
     "policy_input_identity_refusal_commit": "6e86915",
     "policy_configuration_regular_file_refusal_commit": "ef9671c3381100e25920c5637a117783dc47acda",
     "state_directory_permissions_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
-    "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42"
+    "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42",
+    "local_vm_acceptance_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093"
   },
   "trusted_signing": {
     "work_item": "TS1",

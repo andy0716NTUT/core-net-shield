@@ -1,5 +1,11 @@
 # V2 規則生命週期與離線驗收
 
+2026-12-09 更新：本地 VMware 新 no-egress namespace 已取得 real iptables-nft
+A–D lifecycle PASS；範圍及證據見 [local-vm-staging.md](local-vm-staging.md)。下列
+「只有 mock／未套用真實規則」是早期階段範圍；本次仍未修改 VM host firewall，
+未測封包行為或 Kernel runtime，亦未啟用 live rollout／cron。rollback 實際保留
+guarded chain **及 INPUT entry**，只移除 owned DROP；完整 detach/uninstall 尚缺。
+
 2026-12-03。實作：`netguard/policy.py`、`netguard/firewall.py`、
 `tools/netguard_policy.py`。四個 shell 入口統一委派這套 engine，不再自行改
 flat files、直接刪 INPUT DROP 或宣告未確認的解封。
@@ -76,7 +82,7 @@ copytruncate 同前綴且尺寸未縮小的改寫／讀取中變更不保證全�
   applied 狀態，不偽報 inactive。若一個規則已加入但回覆 timeout，重試不重複加入。
 - `unban`／`rollback` 只處理帶本專案 tags 的 DROP，包含失去 DB tracking 的
   orphan；未知外部 INPUT DROP 即使 IP 相同也不刪。rollback 留下 guarded
-  empty chain，不是全機 flush 或完整 uninstall。
+  empty chain 與 tagged INPUT entry，不是全機 flush 或完整 detach/uninstall。
 - 部分初始化若只建立 chain、marker 尚未加入就失敗，會停止並要求人工核對，
   不猜測該未標記 chain 是否屬於 NetGuard。這是可見阻塞，不是自動恢復 PASS。
 

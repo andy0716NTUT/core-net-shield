@@ -789,3 +789,52 @@ hardening，不重跑未變動 source 的有效 evidence。
 diff check 與 134 個 publishable files 的 heuristic public-artifact scan PASS；這不是
 秘密安全保證。未加入 raw/private evidence、host inventory、management addresses 或 key material；
 沒有 main push、force push 或 merge。
+
+## 2026-12-09T12:59:55+08:00：本地 VMware staging
+
+使用者新增兩台本地 VM 的部署測試授權。兩台主控台 fingerprint 與 ED25519 handshake
+核對後使用 strict SSH；密碼只在 OpenSSH hidden prompt 輸入，不寫檔或 argv。Server
+只安裝缺少的 GCC/Make 及必要依賴。bundle SHA-256 與逐檔 source hashes 核對，測試與
+編譯降權至既有一般帳號。兩台各 72 Python tests PASS、0 skip，detect-only fixture
+含 duplicate 重送後 3 events/2 sources、desired/applied 全為 0；Server 三組 C helper
+ASan/UBSan 與 matching-header module build PASS。Run IDs 見 PROGRESS 及 state。
+
+初始 ssh-keyscan 曾因 Windows unsupported KEX method 失敗、-O kexalgorithms 選項亦
+不支援；改以 authentication=none 握手只收集公開 key，並在任何密碼傳送前以使用者
+VM console screenshot 獨立驗證 fingerprint，再以 StrictHostKeyChecking=yes 登入。
+此流程沒有修改原有 known_hosts。首次本機 evidence 摘要匯出碰到 cp950 decode error，
+已改明確 UTF-8 後接續匯出，沒有重跑遠端測試或覆寫 immutable summaries。
+
+本地簽章強制為 N、lockdown none，未變更安全保護；Azure TS1 仍維持 BLOCKED。
+兩台防火牆 before/after 完整快照 SHA-256 一致。無 module load、host firewall mutation、
+cron 或 service。下一步只在可證明 no-egress 的新 namespace 評估 real adapter；
+若隔離或 recovery gate 不符即停止 mutation，不把 helper/build/fixture 當成 detection/blocking。
+
+## 2026-12-09T13:09:43+08:00：隔離 real-iptables-nft A–D PASS
+
+新工具 tools/isolated_iptables_acceptance.py 在第一個 rule mutation 前拒絕 initial
+namespace／non-root／非空介面、位址、路由；每階段重新確認 no-egress。先以唯讀
+unshare probe 證明只有 down addressless loopback，與 host namespace 不同。新
+root-owned /opt/netguard-lab/<Run-ID> 的 code/config/state 與 source hashes 驗證後，
+90 秒 timeout 下執行四段真實 adapter；group 20261209T050352Z-dd8d265c70c8 全 PASS。
+A 20261209T050458Z-82c7144e93e5；B 20261209T050458Z-3e160315e0ee；
+C 20261209T050458Z-77859bd2292b；D 20261209T050458Z-0ba23c693976。
+保存每個 adapter command/query exit code、private raw snapshots、SQLite status、
+config/source hashes。只有合成 intent，沒有 test packets、NetGuard load、host apply
+或 service/cron。namespace process 結束，host before/after SHA-256 一致。
+
+實測指出文件原先把 owned rollback 與 complete entry detach 混淆：engine 只移除
+DROP，guarded chain 與 tagged INPUT entry 仍在。已修正 isolated specification、
+rollout preflight 及 lifecycle 文件；此輪剩餘 artifacts 由 namespace disposal 移除，
+不稱 host uninstall。nf_tables A-D 只代表隔離規則 lifecycle，legacy、Stage E、
+module producer/runtime、完整 detach 及 live host rollout 仍未驗收。
+
+4 項 isolation-refusal regressions 的首次 ad-hoc invocation 因 test 對 main(argv)
+呼叫與入口簽名不符而 ERROR；改為可測試的 main(argv=None)，沒有放寬任何 gate。
+canonical immutable Windows run 20261209T050313Z-6745627785e9 PASS：76 tests、8 skips。
+source-only packaging helper 另提供可重現 bundle，無 SSH／秘密處理。所有公開 summaries
+由取回 archive 驗證 raw hashes 後匯出；host inventory／console images／credentials
+邊界留在 ignored local，未讀取私鑰。本機最終 state checkpoint 最初用了錯誤的
+policy_engine key 而未寫入，已改用既有 rules_engine schema；沒有重跑遠端測試。
+下一步不重跑已有效 A-D，保留 host rollout 與 module no-load gates，持續處理完整
+detach／獨立 runtime/recovery 驗收需求。

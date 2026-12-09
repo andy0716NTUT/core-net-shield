@@ -1,0 +1,38 @@
+{
+  "run_id": "20261209T050352Z-dd8d265c70c8",
+  "stages": [
+    {
+      "stage": "A_readonly_backend",
+      "run_id": "20261209T050458Z-82c7144e93e5",
+      "status": "PASS"
+    },
+    {
+      "stage": "B_empty_owned_chain",
+      "run_id": "20261209T050458Z-3e160315e0ee",
+      "status": "PASS"
+    },
+    {
+      "stage": "C_management_guards",
+      "run_id": "20261209T050458Z-77859bd2292b",
+      "status": "PASS"
+    },
+    {
+      "stage": "D_single_expiring_intent",
+      "run_id": "20261209T050458Z-0ba23c693976",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "namespace_cleanup": "caller must wait for process exit; no namespace handles are retained",
+  "topology_raw_sha256": "14987258074f25f36358d694159708214fd476de1bfb32cb19468213a6633082",
+  "scope": "local_vm_no_egress_namespace_real_iptables_nft_A_D_no_packet_or_module_runtime",
+  "host_firewall_before_sha256": "59d064d7c50e54b8a4b2461240dfae9f457a51f68aee5268a4c20584fe8891c9",
+  "host_firewall_after_sha256": "59d064d7c50e54b8a4b2461240dfae9f457a51f68aee5268a4c20584fe8891c9",
+  "host_firewall_unchanged": true,
+  "namespace_process_exited": true,
+  "evidence_archive_sha256": "4f4de206b669efe066343a540465c9a4a1a0975832269b6cb004f2a746cf6a7a",
+  "source_archive_sha256": "7908de0fd05074347bbd41ae1c397d4b5857d65f23380bd78a22783ed7cf011f",
+  "module_loaded": false,
+  "packet_behavior": "NOT_TESTED",
+  "remaining_namespace_chain_and_entry": "retained by adapter; disposed when unshare process exits"
+}

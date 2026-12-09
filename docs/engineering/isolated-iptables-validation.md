@@ -1,4 +1,9 @@
-# 隔離真實 iptables 相容性驗證規格（未執行）
+# 隔離真實 iptables 相容性驗證規格
+
+2026-12-09 更新：本地 VMware 的新 no-egress unnamed namespace 已完成 nf_tables
+A–D，證據與重現方式見 [local-vm-staging.md](local-vm-staging.md)。Stage E／legacy
+backend／host rollout 仍未驗收。以下 DEFERRED 敘述保留原訂規格的歷史背景；當前
+結果只限已驗證的 namespace，不能外推到 host 或 Azure。
 
 此文件定義 N4 由 mock adapter 走向真實 adapter 前，唯一可接受的驗證
 邊界。它是待審核的測試規格，**不是部署指令、不是 Azure 現有 VM 的操作授權，
@@ -54,8 +59,9 @@ after snapshots、Git/config hashes 與 rollback result。不得將較早段的�
   mismatch、duplicate entry、missing owner marker、guard 排序不正確或 SQLite error
   都要停止；不得猜測目前效果。
 - 回退只可使用 engine 的 owned rollback，並在 final snapshot 確認沒有 NetGuard
-  tagged DROP／entry。保留 guarded empty chain 是否可接受，依 adapter 的既有
-  contract 記錄，不把它稱為全機 firewall 還原。
+  tagged DROP。實測現有 engine 會保留 guarded empty chain **與 tagged INPUT entry**；
+  必須分別記錄兩者，不能聲稱完整 detach/uninstall。此輪 unnamed namespace 結束才
+  移除其內的剩餘 artifacts；這不是 host rollback 能力，亦不是全機 firewall 還原。
 - 若管理連線異常、對照 endpoint 不能復原、或 snapshot 與預期不一致，停止後由
   操作者透過獨立復原通道處理；Automation 不嘗試修正非 NetGuard 規則。
 

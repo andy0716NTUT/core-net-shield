@@ -1,5 +1,36 @@
 # NetGuard 工程進度
 
+## 本輪：本地 VMware staging 與隔離 real-iptables-nft 驗收
+
+- 兩台新本地 VM 已經使用者 VM 主控台截圖核對 ED25519，strict SSH root 登入及
+  基本指令 PASS；管理位址、金鑰紀錄與原始 evidence 僅存 ignored `.netguard-local/`。
+- Server `20261209T045347Z-b4e18d881b1f`、Client
+  `20261209T045347Z-d2de132a06d5` staging PASS：兩台 Linux Python 72/72，0 skips；
+  detect-only fixture replay 後各 3 unique events、2 observed sources，desired/applied 均 0。
+  在既有一般帳號執行，不以 root 跑開發測試。Server 補裝缺少的 GCC/Make 與相依，
+  未升級現有套件或 Kernel。
+- Server 在 matching `7.0.0-44-generic` headers 單工作編譯 `net_guard.ko` PASS，
+  三組 C helper ASan/UBSan PASS。GCC 版本相同但 executable label 有 warning；缺 pahole/
+  vmlinux，BTF 未生成。這些不是 runtime module detection 或 packet blocking evidence。
+- 本地兩台 sig_enforce=N、lockdown none，是新環境的原始狀態；沒有改變任何保護。
+  兩台 host firewall before/after 快照雜湊一致，沒有 NetGuard module loading、live host
+  apply、cron/service 或封包行為驗收。Azure TS1 狀態維持獨立，不外推到本地環境。
+- 新工具 `tools/local_vm_acceptance.py` 以 immutable bundle/hash、ordinary-account gate、
+  bounded checks 保存 private raw/public sanitized summaries；`tools/package_vm_acceptance.py`
+  提供 source-only bundle 重現入口。
+- 新 unnamed network namespace 與 host/PID1 不同，只有無位址的 down loopback，無 IPv4/
+  IPv6 routes、veth 或 uplink。root-owned code/config/state 的 real iptables 1.8.10 nf_tables
+  A–D PASS，group `20261209T050352Z-dd8d265c70c8`；每階段有獨立 immutable Run ID。
+  包含 owned chain/entry、management guards、protected-source refusal、單一合成 intent、
+  idempotency、1 秒到期與 verified DROP removal。未發送測試封包。
+- namespace process 已退出、host firewall snapshot 仍一致。實測 rollback 只移除 DROP，
+  會保留 guarded chain **及 INPUT entry**；此輪由 namespace disposal 清除其餘 artifacts。
+  已修正文檔邊界，不能稱 host 完整 uninstall。nf_tables A–D 不等於 legacy backend、
+  Stage E packet behavior、Kernel detection 或 host rollout；這些仍 PENDING/DEFERRED。
+- 新 isolation runner 的拒絕邊界（initial namespace、non-root、extra interface、任何
+  address/route、UP loopback）有 4 項 regression。Windows run
+  `20261209T050313Z-6745627785e9`：76 tests、8 platform skips，PASS。部署仍在測試階段。
+
 ## 本輪：policy input ancestor-path identity
 
 - 設定、alert source 與 explicit rotation predecessor 現在除了既有 direct-file

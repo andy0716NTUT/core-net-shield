@@ -1,0 +1,14 @@
+{
+  "run_id": "20261209T045347Z-b4e18d881b1f",
+  "role": "server",
+  "status": "PASS",
+  "scope": "verified_transfer_and_readonly_host_firewall_snapshot_comparison",
+  "ssh_identity": "ED25519 compared to user-provided VM console screenshot; password login under strict host-key verification",
+  "source_archive_sha256": "882289362f0df48bc34c4d826296125a3d40f25d9250cde7425ebe9c95cc1e79",
+  "retrieved_evidence_sha256": "664271fcb8ceccb4a2a3a0dd8c6bc3cc22a1c6d2e16175cdff4b671102226baf",
+  "firewall_before_sha256": "59d064d7c50e54b8a4b2461240dfae9f457a51f68aee5268a4c20584fe8891c9",
+  "firewall_after_sha256": "59d064d7c50e54b8a4b2461240dfae9f457a51f68aee5268a4c20584fe8891c9",
+  "firewall_snapshot_unchanged": true,
+  "host_firewall_mutation": false,
+  "kernel_module_loaded": false
+}

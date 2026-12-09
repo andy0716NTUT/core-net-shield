@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "status": "ACTIVE",
-  "phase": "TS1 read-only assessment/SOP complete; N4/N6 policy offline acceptance includes bounded audit retention, SQLite quota atomicity, verified rotated-inode tail drain, alert/rotation and policy-configuration regular-file plus check/open identity refusal, policy-database parent-path/regular-file refusal, pre-lock detect-only state ancestor-path refusal, regular-file policy-lock refusal, private new-state directory creation, legacy-state schema refusal, reviewed no-conversion migration procedure, readonly status state-identity/ancestor-path validation and temporary-ban deadline non-shortening under backward clock fault injection; threat model, isolated real-iptables validation specification and controlled-rollout preflight prepared, live acceptance pending",
+  "phase": "Local VMware staging accepted (Linux 72/72 per VM, Server matching-header build/C sanitizers); isolated no-egress iptables-nft A-D accepted; host rollout, module runtime, packet behavior, legacy backend and complete detach/uninstall pending; Azure TS1 operator blocked; prior offline hardening retained",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-09T12:17:32+08:00",
+  "updated_at": "2026-12-09T13:09:43+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "6e86915",
@@ -39,15 +39,15 @@
     }
   ],
   "next": [
-    "Do not rerun valid tests without changed source/failure evidence",
-    "Prepare/verify an authorized no-egress isolated real-iptables compatibility test; if unavailable keep DEFERRED, never modify host/global/Azure rules to force it",
-    "Use docs/engineering/isolated-iptables-validation.md as the real-adapter gate; do not run its mutation stages on existing Azure VMs or WSL",
-    "Use docs/engineering/controlled-rollout-preflight.md only after isolated adapter evidence exists; it is a stop/rollback checklist, not rollout authorization",
-    "Legacy-state migration procedure now requires backup, read-only inventory and a reviewed decision; no converter exists, while copytruncate/unretained tails and quota recovery remain manual",
-    "Prepare controlled live rollout and rollback only after real adapter validation; do not enable cron on mock evidence",
-    "TS1 operator-only: validate Azure pre-boot MokManager console before any key generation/import/reboot; do not repeat unchanged inventories",
-    "Continue readonly management/dashboard, threat-model and deployment documentation without fabricating runtime results",
-    "Use docs/engineering/readonly-management.md for local state inspection; keep any firewall truth claim separately evidenced"
+    "Do not rerun valid tests without changed source/failure evidence; local nf_tables A-D and Linux 72/72 staging evidence now exist",
+    "Use docs/engineering/local-vm-staging.md for source-only packaging, strict console-verified SSH, ordinary-account staging and no-egress namespace reproduction",
+    "Keep host rollout DEFERRED: current owned rollback removes DROP but retains guarded chain and INPUT entry; complete detach/uninstall needs implementation and independent verification",
+    "Legacy iptables compatibility, Stage E packet behavior and module producer runtime remain unverified; do not infer blocking, PPS, latency or false-positive results from rule lifecycle",
+    "Respect AGENTS module no-load gate until trust and safe rollback are resolved within authorization; local sig_enforce=N was observed without changing protections; Azure TS1 remains BLOCKED",
+    "Do not run isolated mutation stages on Azure or ordinary WSL; keep host management outside a newly verified no-egress namespace",
+    "Legacy-state migration remains reviewed no-conversion; copytruncate/unretained tails and quota recovery remain manual",
+    "Do not enable cron/services or host apply based on isolated adapter evidence; controlled rollout requires remaining identity/recovery/runtime/rollback gates",
+    "Continue readonly management/dashboard and independent engineering without repeating unchanged trust inventories"
   ],
   "engineering_baseline_complete": false,
   "remote_identity": {
@@ -122,25 +122,31 @@
     "policy_failures": [
       "results/processed/20261203T145457Z-f76d39d1a171/summary.json",
       "results/processed/20261203T145528Z-ce4dec7fc34e/summary.json"
-    ]
+    ],
+    "local_vm_staging": [
+      "results/processed/20261209T045347Z-b4e18d881b1f/summary.json",
+      "results/processed/20261209T045347Z-d2de132a06d5/summary.json"
+    ],
+    "local_isolated_iptables": "results/processed/20261209T050352Z-dd8d265c70c8/summary.json",
+    "isolation_refusal_regressions": "results/processed/20261209T050313Z-6745627785e9/summary.json"
   },
   "milestones": {
     "N0": "PASS historical",
-    "N1": "PARTIAL: initialization and build PASS; loading BLOCKED by trusted-signing requirement",
+    "N1": "PARTIAL: Azure/local initialization and builds PASS; NetGuard loading not performed, project trust/rollback gate retained",
     "N2": "PARTIAL: normal-off pilot only; on/off benchmark BLOCKED",
     "N3": "PARTIAL: parser/windows/async queue source and offline tests; runtime DEFERRED",
-    "N4": "PARTIAL: policy consistency/dedup/recovery/owned chain/management guards offline PASS; real firewall acceptance DEFERRED",
+    "N4": "PARTIAL: offline fault/consistency evidence retained; local no-egress iptables-nft A-D lifecycle PASS; legacy backend, packet behavior and host rollout pending",
     "N5": "PENDING: no throughput/performance claims",
     "N6": "PARTIAL: fault injection and OS process-death recovery PASS; trusted signing assessment/SOP complete; live acceptance pending",
-    "N7": "PARTIAL: unified V2 CLI and safe detect-only fixture; live installer/dashboard pending",
+    "N7": "PARTIAL: V2 CLI, ordinary-account local staging and source-only bundle PASS; complete host detach/uninstall, live installer and dashboard pending",
     "N8": "PENDING: final engineering report"
   },
   "git_sync": {
-    "status": "PASS",
+    "status": "PENDING",
     "engineering_commit": "6e86915",
     "remote_branch": "origin/codex/netguard-engineering-v2",
     "remote_sha_verified": "6e86915",
-    "checkpoint_note": "Policy input identity engineering commit pushed; remote readback checkpoint pending this run.",
+    "checkpoint_note": "Local VMware staging and isolated nf_tables A-D evidence saved; engineering commit and remote readback pending current run.",
     "policy_input_identity_refusal_commit": "6e86915",
     "policy_configuration_regular_file_refusal_commit": "ef9671c3381100e25920c5637a117783dc47acda",
     "state_directory_permissions_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
@@ -168,7 +174,7 @@
     "default_mode": "detect_only",
     "chain": "NETGUARD_V2",
     "management_protection": "protected source CIDRs + SSH RETURN guards; live config/paths owner-only",
-    "offline_status": "PASS Windows 67 tests (61 pass, 6 platform skips) in latest policy regression; Linux 47/47 (prior run)",
+    "offline_status": "Local VMware Linux 72/72 per VM, zero skips; new isolation refusal Windows regression 76 tests, 8 platform skips",
     "audit_retention": "4096 bounded audit rows with cumulative prune count/hash; events, cursors and bans are not automatically pruned",
     "sqlite_quota": "actual SQLITE_FULL offline fault injection rolls back failing transaction and preserves committed dedup history; no automatic recovery claim",
     "rotation_tail_drain": "explicit matching predecessor inode drains bounded complete rename tail atomically with new cursor; copytruncate/unretained tail remains unverified",
@@ -184,9 +190,24 @@
     "event_deadline_clock_consistency": "each accepted event uses one wall-clock sample for both its ledger timestamp and temporary expiry; a later enforcement event cannot shorten an existing temporary expiry when wall clock moves backwards; long-duration/cross-restart clock changes remain unverified",
     "controlled_rollout_preflight": "documented only: requires separately evidenced adapter, identity, management recovery, state/config and owned-only rollback gates; live rollout remains DEFERRED",
     "kernel_event_ids": "per-load UUID + sequence; compiled, runtime not loaded",
-    "real_iptables_status": "DEFERRED, no live firewall mutation this run",
+    "real_iptables_status": "PASS local isolated iptables-nft A-D only; host mutation, legacy backend and packet behavior NOT_TESTED",
     "legacy_rules_migrated": false,
     "legacy_flatfile_state_used": false,
-    "legacy_script_mutation_paths_retired": true
+    "legacy_script_mutation_paths_retired": true,
+    "rollback_contract": "owned DROP removal; guarded chain AND INPUT entry retained; no complete detach/uninstall"
+  },
+  "local_vm_staging": {
+    "status": "PASS",
+    "server": "results/processed/20261209T045347Z-b4e18d881b1f/summary.json",
+    "client": "results/processed/20261209T045347Z-d2de132a06d5/summary.json",
+    "kernel": "7.0.0-44-generic",
+    "python_regressions": "72/72 per VM, zero skips",
+    "detect_only": "synthetic fixture, 3 unique events, 2 observed sources, no desired/applied blocks",
+    "module": "build only, not loaded",
+    "host_firewall": "before/after snapshots unchanged",
+    "local_signature_enforcement": "N (observed, no protections changed)",
+    "runtime_acceptance": "PENDING: NetGuard was not loaded; preserve project module trust/rollback gate. Local sig_enforce=N is observed, not an Azure signing acceptance or a protection change.",
+    "isolated_real_adapter": "PASS iptables 1.8.10 nf_tables A-D in empty no-egress unnamed network namespace; no packet behavior or host rollout",
+    "rollback_contract": "DROP removal only; guarded chain and INPUT entry remain until namespace exits; complete host detach/uninstall not implemented"
   }
 }

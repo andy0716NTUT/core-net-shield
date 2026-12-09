@@ -25,8 +25,9 @@
 - `docs/engineering/local-module-pilot.md` 已準備 exact artifact hash、最多 30 秒 load/
   unload、watchdog/trap、normal-traffic-only 與停止/回復條件，**未執行**。AGENTS 的
   trusted-signing/no-load gate 未解除；需明確本地 unsigned pilot 例外或人工 signer path，
-  以及核對對應 VMware recovery snapshot/console。VMware 只做 read-only inventory，
-  兩台 snapshot counts 0/1 尚未可靠映射至 SSH Server；未建立/恢復 snapshot、未重開機。
+  以及 pilot 前核對 VMware recovery snapshot/console。VMware 只做 read-only inventory；
+  已用既有 strict-SSH interfaces evidence 的 alternate NIC 唯一核對兩台 VM，Server
+  既有 snapshot count=1、Client=0。未建立/恢復 snapshot、未驗證還原、未重開機。
 - 沒有 NetGuard module loading、host apply、cron/service、signing/MOK 或保護變更。
 
 ## 本輪：本地 VMware staging 與隔離 real-iptables-nft 驗收

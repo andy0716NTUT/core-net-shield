@@ -895,3 +895,12 @@ operator signer path及verified recovery；所有獨立可做的本輪policy/fir
 production source hashes核對PASS；heuristic不是秘密安全保證。Linux88/88、Windows
 88 tests/8 platform skips及兩個backend的raw hash證據均保留，無需重跑。沒有main/force
 push或merge。核心模組仍未載入，project baseline維持ACTIVE、不進MAINTENANCE。
+
+### Module pilot recovery identity clarification（2026-12-09T14:05:32+08:00）
+
+VMware Tools回傳的是guest另一張NIC，而非SSH目標位址。未重跑guest inventory；
+以原staging strict-SSH保存的完整interface evidence比對Tools IP，兩台皆唯一對應，
+Server有1個既有snapshot、Client為0。管理VM路徑、snapshot名稱與IP mapping僅存
+ignored local。未建立/還原snapshot，未驗證還原開機；pilot前仍需確認console/recovery。
+此更新修正先前暫列UNMAPPED的狀態，不解除AGENTS module no-load/explicit exception
+條件，不改變任何已保存的packet實驗結果或生產source。

@@ -3,7 +3,7 @@
   "status": "ACTIVE",
   "phase": "Local VMware userspace policy/firewall acceptance: nft and legacy isolated allow/drop/recovery, explicit detach/uninstall and idempotency PASS; Linux 88/88 regression; module runtime awaiting explicit local pilot/trust and verified recovery decision; Azure TS1 operator blocked; host rollout still pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-09T14:03:33+08:00",
+  "updated_at": "2026-12-09T14:05:32+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
   "last_completed_commit": "85ae4e904f9a9b39bf2c223dc022be529f5d0419",
@@ -40,12 +40,12 @@
     {
       "id": "local_module_pilot_authorization",
       "status": "AWAITING_OPERATOR",
-      "reason": "AGENTS no-load gate remains: either establish operator signing path or explicitly approve a local-only unsigned 30-second pilot exception; verify Server VMware recovery snapshot/console mapping before any load. No protection changes or module load performed."
+      "reason": "AGENTS no-load gate remains: establish operator signing path or explicitly approve a local-only unsigned 30-second pilot exception. VMware Server mapping is verified against existing strict-SSH alternate-NIC evidence; one snapshot exists but restore/console must be checked before load. No protections changed or module loaded."
     }
   ],
   "next": [
     "Do not rerun valid nft/legacy packet/detach/uninstall evidence; retain failed runs and distinguish userspace synthetic events from Kernel detection",
-    "Review docs/engineering/local-module-pilot.md; await explicit local unsigned-pilot exception or operator-established signing path, and verify VMware recovery snapshot/console for the Server",
+    "Review docs/engineering/local-module-pilot.md; await explicit local unsigned-pilot exception or operator-established signing path, and check the mapped Server recovery snapshot/console before pilot (one existing snapshot, restoration not tested)",
     "Never load NetGuard until AGENTS module trust/rollback gate is resolved; do not disable protections, generate signing identity, enroll MOK or reboot autonomously",
     "Use source-only packaging and strict console-verified SSH; keep management outside all isolated namespaces and perform ordinary development tests as the existing non-root account",
     "Host rollout remains unverified; explicit detach/uninstall has only isolated nft/legacy acceptance, and interrupted marker/chain deletion still requires manual inspection",
@@ -225,6 +225,7 @@
     "runtime_acceptance": "User-space policy -> real firewall -> closed TCP behavior PASS. Kernel module not loaded; local-module-pilot.md awaiting explicit gate/recovery decision.",
     "isolated_real_adapter": "PASS nft and legacy closed-veth-pair TCP allow/drop/recovery plus explicit detach/uninstall; host rules unchanged",
     "rollback_contract": "rollback removes owned DROP but retains chain/entry; explicit confirmed detach removes only owned entry; uninstall additionally removes verified owned chain, refusing active blocks/foreign references and failing closed on partial final deletion",
-    "followup_regressions": "Server Linux 88/88 zero skips; Windows 88 tests/8 platform skips"
+    "followup_regressions": "Server Linux 88/88 zero skips; Windows 88 tests/8 platform skips",
+    "module_pilot_recovery": "Read-only VMware mapping uniquely matched against existing SSH guest alternate-NIC evidence; Server has one snapshot, Client zero; no snapshots created/restored or reboot performed. Verify recovery/console again before any approved pilot."
   }
 }

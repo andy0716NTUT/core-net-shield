@@ -13,9 +13,11 @@ Kernel runtime／producer 仍未驗收；不因 userspace 測試成功而自行�
   該 artifact 未簽章；這不是 trusted-signing acceptance。
 - 先前本地觀察 `sig_enforce=N`、lockdown `none`；未關閉安全機制。Azure TS1
   的 signer/MOK/重開機前置仍維持 operator-only，不外推到本地。
-- Windows VMware 唯讀 inventory 可見兩台 running VM，snapshot 數量為 0 與 1；
-  VMware Tools 回傳的位址未與指定 SSH 目標完成映射，因此不能宣稱 Server 已有
-  可用 snapshot。完整管理 inventory 只在 ignored `.netguard-local/`。
+- Windows VMware 唯讀 inventory 可見兩台 running VM。Tools 回傳的是另一張 NIC
+  的位址；以先前 strict-SSH 取得的完整 guest interfaces evidence 比對後，已唯一映射
+  Server／Client，Server 有 1 個既有 snapshot、Client 為 0。沒有建立／還原 snapshot，
+  也沒有驗證還原開機；pilot 前仍需核對回復點與可用主控台。完整 inventory、VM 路徑、
+  snapshot 名稱與 alternate-NIC mapping 只在 ignored `.netguard-local/`。
 
 ## 需要的決策
 

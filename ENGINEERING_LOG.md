@@ -887,3 +887,11 @@ counts為0及1，Tools回報IP未與指定SSH目標完成可靠mapping，故不�
 具體規格（舊有效matching-artifact SHA、最多30秒、watchdog/trap、normal traffic only、
 stop/recovery gates），未執行。AGENTS no-load/trust條件仍需explicit local exception或
 operator signer path及verified recovery；所有獨立可做的本輪policy/firewall acceptance已保存。
+
+### Packet acceptance Git synchronization（2026-12-09T14:03:33+08:00）
+
+工程 commit `85ae4e904f9a9b39bf2c223dc022be529f5d0419` 已正常 push 到專用工程分支並以 git ls-remote 讀回一致。
+167 publishable files heuristic secret scan、staged diff check、public JSON parse、accepted
+production source hashes核對PASS；heuristic不是秘密安全保證。Linux88/88、Windows
+88 tests/8 platform skips及兩個backend的raw hash證據均保留，無需重跑。沒有main/force
+push或merge。核心模組仍未載入，project baseline維持ACTIVE、不進MAINTENANCE。

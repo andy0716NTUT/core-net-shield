@@ -3,10 +3,10 @@
   "status": "ACTIVE",
   "phase": "Local VMware userspace policy/firewall acceptance: nft and legacy isolated allow/drop/recovery, explicit detach/uninstall and idempotency PASS; Linux 88/88 regression; module runtime awaiting explicit local pilot/trust and verified recovery decision; Azure TS1 operator blocked; host rollout still pending",
   "timezone": "Asia/Taipei",
-  "updated_at": "2026-12-09T14:01:06+08:00",
+  "updated_at": "2026-12-09T14:03:33+08:00",
   "branch": "codex/netguard-engineering-v2",
   "baseline_source_sha": "d83a4c40c473fae69cd194656924f22a20237440",
-  "last_completed_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
+  "last_completed_commit": "85ae4e904f9a9b39bf2c223dc022be529f5d0419",
   "automation": {
     "id": "netguard-autonomous-development",
     "status": "ACTIVE",
@@ -156,18 +156,19 @@
     "N8": "PENDING: final engineering report"
   },
   "git_sync": {
-    "status": "PENDING",
-    "engineering_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
+    "status": "PASS",
+    "engineering_commit": "85ae4e904f9a9b39bf2c223dc022be529f5d0419",
     "remote_branch": "origin/codex/netguard-engineering-v2",
-    "remote_sha_verified": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
-    "checkpoint_note": "Owned detach/uninstall and isolated packet acceptance evidence saved; follow-up engineering push/readback pending.",
+    "remote_sha_verified": "85ae4e904f9a9b39bf2c223dc022be529f5d0419",
+    "checkpoint_note": "Owned detach/uninstall and nft/legacy closed TCP acceptance engineering commit pushed and exactly read back; module pilot remains awaiting explicit operator gate/recovery decision. Subsequent docs checkpoint records this verification.",
     "policy_input_identity_refusal_commit": "6e86915",
     "policy_configuration_regular_file_refusal_commit": "ef9671c3381100e25920c5637a117783dc47acda",
     "state_directory_permissions_commit": "8fd9721c6e35e0c451444b58f2141d30c442bf16",
     "validation_spec_commit": "2c5323c9553a3c4c3aea5fc1319c3d980e376c7d",
     "threat_model_commit": "f1b2a1463f70890ae5dd1aca0571ac6cb6616377",
     "controlled_rollout_preflight_commit": "a32a4e6c2ea617331dd3f6a0e035304113d41d42",
-    "local_vm_acceptance_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093"
+    "local_vm_acceptance_commit": "be215b6c529e4ea51e296fac2fdda36f9bbea093",
+    "packet_acceptance_commit": "85ae4e904f9a9b39bf2c223dc022be529f5d0419"
   },
   "trusted_signing": {
     "work_item": "TS1",

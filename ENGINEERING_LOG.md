@@ -847,3 +847,43 @@ staged diff check、public JSON parse 與 source-only bundle member/hash smoke P
 heuristic scan 不構成秘密安全保證。原始 evidence、console images、host key inventories
 與管理位址僅在 ignored local。沒有 main push、force push 或 merge。此 docs checkpoint
 只記錄上述已驗證工程提交；不改變任何實驗結論或 remote runtime state。
+
+## 2026-12-09T13:48:56+08:00：進一步測試與首次 failure checkpoint
+
+新增 owned detach/uninstall 及 failure/refusal regressions，Windows 86 tests/8 skips PASS
+(run 20261209T054757Z-c86d5e7968c7)。首次兩個 packet runs 在 setup gate FAIL：
+server 20261209T054323Z-0a09bbc99853、client 20261209T054323Z-3b65e7f3b5be。
+raw route show table all 未加 -4，Ubuntu ip 同時輸出 IPv6，subnet family mismatch；
+沒有 TCP attempt、沒有 NetGuard rule operation。host combined-output diff 僅增加
+iptables-nft 的 legacy-table warning，實際所有 rule lines 一致。原始差異與 failure
+summary 保留，namespace process 結束。改正 -4 與 route family gate，後續使用全新
+Run IDs／bundle，規則 stdout 與 stderr 分離取證，不重寫舊結果。
+
+## 2026-12-09T14:01:06+08:00：兩種 backend 封閉 TCP／owned uninstall PASS
+
+新增 explicit confirmed detach/uninstall，先 engine rollback/reconcile；拒絕 remaining
+DROP 或 foreign chain references，逐條移除 owned guards/marker，最後只 -X NETGUARD_V2，
+絕無 flush 或 foreign INPUT rule deletion。若 marker 已刪而 -X 失敗，重試拒絕該
+unmarked chain，停止供人工核對；有 offline fault regressions，不冒稱完整 crash recovery。
+
+legacy PASS run 20261209T054856Z-f47d29d7d887；nft 首次正常TCP/actualcounter/detach/
+uninstall都成功，但 peer退出後veth非同步teardown尚未完成，run
+20261209T054856Z-df7777f70195 FAIL保留。加3秒上限的唯讀empty-namespace wait，
+包含成功等待與timeout refusal tests；nft replacement 20261209T055245Z-cb8d2aeafdaa
+全PASS，不重跑legacy。每run僅3次普通TCP，兩個PASS各baseline成功、block時timeout
+且owned DROP packet counter=1、detach後成功、完整owned uninstall/repeated uninstall、
+namespace初始filter rules復原、peer/veth/outer process結束。三種host rule stdout快照
+(nft/legacy/native)各自前後一致，stderr另存。producer仍是合成event，不是Kernel偵測。
+
+latest Windows 20261209T055145Z-b0d81e24e096：88 tests/8 skips PASS；Server Linux
+ordinary-account同源regression 88/88、0 skips。兩個PASS production policy/firewall
+source hashes核對一致。新nft evidence SCP第一次因密碼prompt等候過久連線關閉，
+只重傳同一既存archive後核對raw hashes，沒有重跑測試。所有失敗raw、public摘要、
+source/config hash保留；不發布管理位址、host identifiers、credentials或私鑰。
+
+另以VMware唯讀CLI檢查recovery：沙箱內inventory顯示0台，沙箱外顯示2台；snapshot
+counts為0及1，Tools回報IP未與指定SSH目標完成可靠mapping，故不宣稱Server有snapshot。
+未讀取VM私鑰、未建立或恢復snapshot、未重開機或改VM設定。新增local-module-pilot.md
+具體規格（舊有效matching-artifact SHA、最多30秒、watchdog/trap、normal traffic only、
+stop/recovery gates），未執行。AGENTS no-load/trust條件仍需explicit local exception或
+operator signer path及verified recovery；所有獨立可做的本輪policy/firewall acceptance已保存。

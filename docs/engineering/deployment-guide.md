@@ -2,7 +2,8 @@
 
 2026-12-09 更新：另有使用者授權的本地 VMware staging 與 no-egress namespace
 iptables-nft A–D PASS，見 [local-vm-staging.md](local-vm-staging.md)。這不改變下列 Azure
-的 TS1 blocker；host rollout、module loading、packet behavior 及完整 uninstall 仍未驗收。
+的 TS1 blocker；後續封閉 packet behavior 與 explicit owned uninstall 在 nft／legacy
+皆有 PASS，但 host rollout、module loading 及 host recovery 仍未驗收。
 以下「只有離線／mock」及隔離環境未備妥的敘述是先前 Azure 階段的歷史範圍。
 
 目前驗收「測試機初始化＋模組編譯」及「V2 policy 離線／mock」。規則服務

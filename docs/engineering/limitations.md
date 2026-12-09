@@ -6,14 +6,16 @@
 - **DEFERRED**：既有 WSL 沒有 matching Kernel Headers；可作離線 C/Python
   驗證，不是隔離網路環境。沒有封閉無出口拓樸，不做異常／高負載流量測試。
 - **PARTIAL / OPEN runtime**：舊 shell 已由 SQLite engine 取代，transaction、
-  去重、重試、專用 chain 與管理 guards 有離線／mock 證據；未驗收真實
-  iptables-nft/legacy rendering、rollout、設定 migration、資料保留／quota
+  去重、重試、專用 chain 與管理 guards 有離線／mock 證據；本地隔離 nft/legacy
+  rendering、封閉 TCP 行為及 owned uninstall 已 PASS，host rollout、設定 migration、資料保留／quota
   到限復原。SQLite hard page quota 的 rollback／restart dedup 有離線證據，
   但不是自動資料回收、filesystem-full 或 live quota recovery。兩台仍未部署
   自動封鎖 cron，不由 mock 推論實際 blocking。
-- **DEFERRED real adapter**：已有隔離 `iptables` 相容性驗證規格，但尚無已驗證
-  no-egress 拓樸、獨立復原通道與 backend baseline evidence；規格不授權在現有
-  Azure VM／WSL 上 mutation，也不以任何 flood、scan 或耗盡測試補足。
+- **PARTIAL real adapter**：本地 no-egress namespace/veth pair 已驗證 nft/legacy
+  lifecycle、三次普通 TCP 的 allow/drop/recovery、detach/uninstall；詳見 local-vm-staging。
+  這不授權現有 Azure VM／WSL 或 host mutation，也不是 Kernel detection 或一般防護率。
+  不以任何 flood、scan 或耗盡測試補足。uninstall 若中斷於 owner marker 刪除後，重試
+  仍會拒絕 unmarked empty chain，須人工核對；沒有隱藏自動接管。
 - **DEFERRED rollout**：受控 rollout 的准入、停止與 owned-only rollback preflight
   已文件化，但沒有達成其 adapter、module／event source、path identity、獨立復原與
   snapshot evidence；它不授權把 detect-only 提升為 enforce、安裝 cron/service 或修改

@@ -80,6 +80,10 @@ def main(argv=None):
     unban.add_argument("source_ip")
     rollback = commands.add_parser("rollback", help="Remove owned blocks, including orphans; leaves guarded chain")
     rollback.add_argument("--confirm", action="store_true", help="Required for live project-wide rollback")
+    for command in ("detach", "uninstall"):
+        removal = commands.add_parser(command, help="Rollback blocks, then remove the owned entry" +
+                                      (" and owned chain" if command == "uninstall" else ""))
+        removal.add_argument("--confirm", action="store_true", help="Required for explicit live removal")
     args = parser.parse_args(argv)
     engine = None
     try:
@@ -104,8 +108,10 @@ def main(argv=None):
             return 0
         if (policy.mode == "enforce") != args.apply:
             raise PolicyError("mode=enforce and --apply must both be explicit; use separate detect-only state")
-        if args.apply and args.command == "rollback" and not args.confirm:
-            raise PolicyError("live rollback requires --confirm")
+        if args.command in ("detach", "uninstall") and not args.apply:
+            raise PolicyError("detach/uninstall require explicit live mode=enforce and --apply")
+        if args.apply and args.command in ("rollback", "detach", "uninstall") and not args.confirm:
+            raise PolicyError("live " + args.command + " requires --confirm")
         # Detect-only is still a durable-state writer.  Validate the requested
         # state path before ``mkdir`` or creating policy.lock, otherwise a
         # linked ancestor (``linked-parent/state``) can receive a lock before
@@ -159,6 +165,15 @@ def main(argv=None):
                 engine.unban(args.source_ip)
             elif args.command == "rollback":
                 engine.rollback()
+            elif args.command in ("detach", "uninstall"):
+                engine.rollback()
+                reconciliation = engine.reconcile()
+                if reconciliation["errors"]:
+                    raise PolicyError("owned block rollback failed; entry and chain removal stopped")
+                operation = getattr(engine.backend, args.command)
+                outcome[args.command] = operation()
+                with engine.db:
+                    engine.audit(args.command, None, "verified", json.dumps(outcome[args.command]))
             outcome["reconciliation"] = engine.reconcile()
             outcome["mode"] = policy.mode
             print(json.dumps(outcome))

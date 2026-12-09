@@ -1,0 +1,9 @@
+{
+  "run_id": "20261209T054323Z-0a09bbc99853",
+  "source_archive_sha256": "92481178798bd2cd835785ffb6448d55aabae00c9f631470b1f9e25f13ca9a2f",
+  "evidence_archive_sha256": "107a86ffb33c4ce15a2bd0e1ea8ed5e1288d28ecb4bc34b6ce1d0dfd22b3f7d4",
+  "host_before_raw_sha256": "d6e8f8462626f1bbdd3c28dd222e537f190cb73212eecef69b958107d61a5f69",
+  "host_after_raw_sha256": "1caf1c007026b4b02c360ab8de16601d1848f556fbe4c2afb87132b2c2d69937",
+  "status": "FAIL",
+  "actual_rule_lines_unchanged": true
+}

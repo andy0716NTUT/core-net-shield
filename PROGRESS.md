@@ -1,5 +1,34 @@
 # NetGuard 工程進度
 
+## 本輪：隔離封包行為與 owned uninstall PASS；Kernel pilot 待明確決策
+
+- 新增明確 `--apply`、`--confirm` 的 detach/uninstall：先 durable rollback 與 reconcile，
+  只刪 owned jump／guards／marker／chain；active DROP、foreign reference 或刪除失敗即停。
+  中斷於 marker 移除與 chain 刪除之間，重試會拒絕未標記空 chain，不自行接管。
+- Windows regression `20261209T054757Z-c86d5e7968c7` PASS：86 tests、8 platform skips。
+- 首次 nft `20261209T054323Z-0a09bbc99853`／legacy
+  `20261209T054323Z-3b65e7f3b5be` FAIL，保留。未指定 -4 的 route query 混入 IPv6，
+  closed-topology gate 在任何 TCP／NetGuard rule 前停止。host snapshot 差異只有 legacy
+  table availability warning，實際 rule lines 一致；namespaces 已退出。
+- 已改明確 -4 及 family-specific route 驗證，rules 與 stderr 分開保存。legacy
+  `20261209T054856Z-f47d29d7d887` PASS。第二輪 nft
+  `20261209T054856Z-df7777f70195` 的封包／detach／uninstall 都成功，但 immediate veth
+  teardown query 過早而 FAIL，保留。新增最多 3 秒唯讀 cleanup wait 及 regression，
+  新 nft `20261209T055245Z-cb8d2aeafdaa` PASS；未重跑有效 legacy evidence。
+- 兩個 backend 各自 PASS：封閉 pair baseline TCP 成功、單一合成事件的 owned DROP
+  counter=1 且 TCP timeout、detach 後 TCP 恢復、owned chain uninstall 及重跑冪等、
+  filter rules 恢復初始 snapshot、peer/veth/outer process 結束。每 run 最多三次普通 TCP；
+  只限該 pair，不是 Kernel producer／host/Internet blocking 或防護率。
+- Windows `20261209T055145Z-b0d81e24e096`：88 tests、8 skips，PASS；Server Linux
+  同源新版回歸 88/88、0 skips。兩個 backend 的 production policy/firewall source hashes
+  一致；host nft／legacy／native 三種 rule snapshots 前後皆一致。
+- `docs/engineering/local-module-pilot.md` 已準備 exact artifact hash、最多 30 秒 load/
+  unload、watchdog/trap、normal-traffic-only 與停止/回復條件，**未執行**。AGENTS 的
+  trusted-signing/no-load gate 未解除；需明確本地 unsigned pilot 例外或人工 signer path，
+  以及核對對應 VMware recovery snapshot/console。VMware 只做 read-only inventory，
+  兩台 snapshot counts 0/1 尚未可靠映射至 SSH Server；未建立/恢復 snapshot、未重開機。
+- 沒有 NetGuard module loading、host apply、cron/service、signing/MOK 或保護變更。
+
 ## 本輪：本地 VMware staging 與隔離 real-iptables-nft 驗收
 
 - 兩台新本地 VM 已經使用者 VM 主控台截圖核對 ED25519，strict SSH root 登入及

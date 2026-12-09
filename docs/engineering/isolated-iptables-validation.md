@@ -1,8 +1,9 @@
 # 隔離真實 iptables 相容性驗證規格
 
 2026-12-09 更新：本地 VMware 的新 no-egress unnamed namespace 已完成 nf_tables
-A–D，證據與重現方式見 [local-vm-staging.md](local-vm-staging.md)。Stage E／legacy
-backend／host rollout 仍未驗收。以下 DEFERRED 敘述保留原訂規格的歷史背景；當前
+A–D；後續使用者明確要求進一步測試，Stage E 與 explicit owned detach/uninstall 已在
+nft／legacy 兩種 backend 的封閉 veth pair PASS，見 [local-vm-staging.md](local-vm-staging.md)。
+host rollout 與 Kernel producer 仍未驗收。以下 DEFERRED 敘述保留原訂規格歷史背景；當前
 結果只限已驗證的 namespace，不能外推到 host 或 Azure。
 
 此文件定義 N4 由 mock adapter 走向真實 adapter 前，唯一可接受的驗證

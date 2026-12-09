@@ -533,6 +533,21 @@ engine.reconcile()
 
 
 class ConfigurationAndCLITests(unittest.TestCase):
+    def test_live_removal_requires_apply_and_confirmation_before_state_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            config = base / "policy.json"
+            for command in ("detach", "uninstall"):
+                for policy, options in (({"mode": "detect_only"}, []),
+                                        ({"mode": "enforce", "protected_sources": ["192.0.2.10/32"]}, ["--apply"])):
+                    config.write_text(json.dumps(policy))
+                    state = base / "state"
+                    with patch("tools.netguard_policy.Iptables") as backend, contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(main(["--config", str(config), "--state-dir", str(state),
+                                               *options, command]), 2)
+                    backend.assert_not_called()
+                    self.assertFalse(state.exists())
+
     def test_documented_fixture_ingestion_is_detect_only_and_deduplicated(self):
         with tempfile.TemporaryDirectory() as temp:
             args = ["--config", str(ROOT / "config/policy.example.json"), "--state-dir", temp]

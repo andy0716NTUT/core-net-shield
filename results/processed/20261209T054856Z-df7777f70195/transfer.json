@@ -1,0 +1,29 @@
+{
+  "run_id": "20261209T054856Z-df7777f70195",
+  "status": "FAIL",
+  "source_archive_sha256": "221ded0ed90b963d898da0a4a491802b698fc8ea73373d28e68f90e63da0f204",
+  "evidence_archive_sha256": "d7804bdf11d5fa21b3a9ac5255fa6029a145191e5f76916ae56e187353b4c608",
+  "host_rule_snapshots": {
+    "nft": {
+      "before_sha256": "a84f78f9ef50af084003d51d1863a852618c8cda6edb98181c7e30a3b1516836",
+      "after_sha256": "a84f78f9ef50af084003d51d1863a852618c8cda6edb98181c7e30a3b1516836"
+    },
+    "legacy": {
+      "before_sha256": "a84f78f9ef50af084003d51d1863a852618c8cda6edb98181c7e30a3b1516836",
+      "after_sha256": "a84f78f9ef50af084003d51d1863a852618c8cda6edb98181c7e30a3b1516836"
+    },
+    "native": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "host_rule_snapshots_unchanged": true,
+  "namespace_process_exited": true,
+  "diagnostics_saved_separately": true,
+  "linux_regressions": {
+    "tests_run": 86,
+    "tests_skipped": 0,
+    "status": "PASS",
+    "raw_sha256": "8cc2a497d577bda1088587dc9e80cb295b5b8f1a469e4133bcdb4a0161842be2"
+  }
+}

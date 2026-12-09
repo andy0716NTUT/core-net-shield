@@ -38,6 +38,10 @@ class FakeIptablesProcess:
             target.insert(int(args[2]) - 1, args[3:])
         elif op == "-D":
             target.remove(args[2:])
+        elif op == "-X":
+            assert chain == CHAIN and self.exists and not self.rules
+            assert not any(CHAIN in rule for rule in self.input)
+            self.exists = False
         else:
             raise AssertionError("Unexpected mutation " + str(args))
         return subprocess.CompletedProcess(argv, 0, "", "")
@@ -67,6 +71,55 @@ class FirewallTests(unittest.TestCase):
         with self.assertRaises(PolicyError):
             self.backend.set_block("192.0.2.10", True)
         self.assertEqual(self.process.calls, [])
+
+    def test_detach_and_uninstall_preserve_foreign_rules_and_are_idempotent(self):
+        foreign = list(self.process.input[0])
+        self.backend.prepare()
+        self.assertTrue(self.backend.detach()["owned_entry_absent"])
+        self.assertTrue(self.backend.detach()["guarded_chain_retained"])
+        self.assertEqual(self.process.input, [foreign])
+        self.assertTrue(self.backend.uninstall()["owned_chain_absent"])
+        self.assertTrue(self.backend.uninstall()["owned_chain_absent"])
+        self.assertEqual(self.process.input, [foreign])
+        self.assertNotIn("-F", [arg for call in self.process.calls for arg in call])
+        self.assertEqual([call[5:] for call in self.process.calls if "-X" in call], [["-X", CHAIN]])
+
+    def test_removal_refuses_active_blocks_without_mutation(self):
+        self.backend.set_block("198.51.100.2", True)
+        for operation in (self.backend.detach, self.backend.uninstall):
+            self.process.calls.clear()
+            with self.assertRaises(PolicyError):
+                operation()
+            self.assertTrue(all(call[5:] == ["-S"] for call in self.process.calls))
+
+    def test_uninstall_refuses_foreign_references_before_any_mutation(self):
+        self.backend.prepare()
+        self.process.input.append(["-p", "udp", "-j", CHAIN])
+        self.process.calls.clear()
+        with self.assertRaisesRegex(PolicyError, "foreign chain references"):
+            self.backend.uninstall()
+        self.assertTrue(all(call[5:] == ["-S"] for call in self.process.calls))
+        self.assertIn(ENTRY, self.process.input)
+
+    def test_failed_entry_delete_does_not_report_detachment(self):
+        self.backend.prepare()
+        self.process.fail = lambda args: args[:2] == ["-D", "INPUT"]
+        with self.assertRaises(PolicyError):
+            self.backend.detach()
+        self.assertEqual(self.backend.snapshot()["entries"], 1)
+
+    def test_interrupted_final_chain_delete_requires_manual_inspection(self):
+        self.backend.prepare()
+        self.process.fail = lambda args: args[0] == "-X"
+        with self.assertRaises(PolicyError):
+            self.backend.uninstall()
+        self.assertNotIn(ENTRY, self.process.input)
+        self.assertTrue(self.process.exists)
+        self.assertEqual(self.process.rules, [])
+        self.process.calls.clear()
+        with self.assertRaisesRegex(PolicyError, "ownership marker missing"):
+            self.backend.uninstall()
+        self.assertTrue(all(call[5:] == ["-S"] for call in self.process.calls))
 
     def test_unowned_or_foreign_chain_is_never_adopted_or_modified(self):
         for rules in ([], [["-j", "ACCEPT"]], [["-j", "ACCEPT"], OWNER]):

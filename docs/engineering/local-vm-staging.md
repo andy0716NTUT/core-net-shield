@@ -1,5 +1,67 @@
 # 本地 VM 部署測試：2026-12-09
 
+## 後續更新：兩種 backend 封閉封包行為與完整 owned uninstall
+
+使用者另行要求「進一步完成測試」，本輪依此進行 Stage E。兩台 VM 各自使用
+兩個 unnamed network namespaces，以一組 veth 直接相連，管理 SSH 留在 host。
+只有保留測試 `/30` IPv4 網段、veth link-local IPv6，無 default route、gateway、
+uplink 或第三介面；每個連線前重驗端點／peer／routes。TCP 端點使用既有非 root
+UID，只有 network namespace／policy apply 使用 root。
+
+| 項目 | Server：nft | Client：legacy |
+| --- | --- | --- |
+| PASS Run ID | `20261209T055245Z-cb8d2aeafdaa` | `20261209T054856Z-f47d29d7d887` |
+| 實際 backend | iptables 1.8.10 nf_tables | iptables 1.8.10 legacy |
+| 規則前 TCP | 成功，取得預期 reply | 同左 |
+| 合成事件驅動 DROP | TCP timeout，owned DROP packet counter = 1 | 同左 |
+| `detach --confirm` | DROP／tagged entry 已移除，TCP 恢復 | 同左 |
+| `uninstall --confirm` | owned guards／marker／chain 已刪除 | 同左 |
+| 再次 uninstall | PASS，無重複副作用 | 同左 |
+| 最終 filter rules | 與 namespace 初始 snapshot 一致 | 同左 |
+| namespace teardown | peer process／veth 已移除，outer process 結束 | 同左 |
+| host nft／legacy／native rules | 三組 before/after 各自一致 | 同左 |
+
+每個實驗只有三次普通 TCP connect。此輪先前 nft cleanup FAIL run 也執行過三次；
+FAIL 原文保留，沒有只挑成功結果。Server 新版 Linux Python regression **88/88、0
+skips**；Windows run `20261209T055145Z-b0d81e24e096` 為 88 tests／8 platform skips。
+兩個 PASS run 的 `netguard/firewall.py`、policy CLI 與 engine source hashes 一致。
+因系統 alternatives 不可變更，harness 只將 production adapter 的固定 executable
+轉送到實際 `/usr/sbin/iptables-nft`／`iptables-legacy`；不是 mock firewall，CLI 的
+explicit apply、ownership、management-source、SQLite 與確認檢查仍照常執行。
+
+新增 CLI 的獨立語意（必須 `mode=enforce` + `--apply` + `--confirm`）：
+
+- `rollback` 仍只移除 DROP，保留 guarded chain／entry，原 contract 不變。
+- `detach` 先 durable rollback/reconcile，再刪精確 tagged INPUT entry；保留 owned chain。
+- `uninstall` 先 rollback/reconcile，拒絕 active DROP／foreign chain reference，逐條刪
+  已驗證 guards／marker，再只刪 `NETGUARD_V2`。沒有 flush，沒有刪外來 INPUT rules。
+  如果中斷於 marker 刪除與 chain 刪除之間，下一次會拒絕未標記空 chain，要求人工
+  核對；不把未知殘留當成可接管的 chain。刪除／query 失敗不宣稱成功。
+
+失敗與修正：首輪 `20261209T054323Z-0a09bbc99853`、
+`20261209T054323Z-3b65e7f3b5be` 在任何 TCP／NetGuard rule 前因混合 route family
+停止；已加明確 `-4` 與 family-specific gate。其 combined host output 差異只有
+legacy table availability warning，實際 rule lines 一致，後續規則 stdout／stderr
+改為分開保存。第二輪 nft `20261209T054856Z-df7777f70195` 的 TCP／counter／
+detach／uninstall 都成功，但即時 veth cleanup query 太早而 FAIL；加最多 3 秒、
+反覆唯讀驗證的 cleanup wait 後新 Run ID PASS。legacy PASS 沒有重跑。
+
+重現使用新 root-owned bundle，先保留 host 三種 rule snapshots，再在該目錄執行：
+
+```sh
+timeout -k 5s 90s unshare --net -- python3 tools/isolated_packet_acceptance.py --run-id <Run-ID> --backend nft
+timeout -k 5s 90s unshare --net -- python3 tools/isolated_packet_acceptance.py --run-id <另一個Run-ID> --backend legacy
+```
+
+執行前需有明確封閉封包測試授權、既有普通測試 UID（預設 1000，可用 `--test-uid`
+指定），並以新的無出口 namespace 開始；不在 host 直接執行。工具不修改 alternatives。
+結案需取回 raw、核對其 hash、比對 host snapshots 並確認 outer namespace 退出。
+
+這是**合成事件驅動 policy → 真實防火牆 → 封閉 TCP 行為 → 回退／卸載**的證據；
+不是 Kernel producer detection、Internet/VM-host blocking、效能或 false-positive 證據。
+Kernel 模組仍未載入，後續具體待核准規格見 [local-module-pilot.md](local-module-pilot.md)。
+以下段落保留前一輪 staging／A–D 的時間與範圍。
+
 使用者新增兩台本地 VMware VM 的部署測試授權，角色為 Server／Client。
 兩台 ED25519 指紋已與使用者提供的 VM 主控台截圖核對，再用 Windows OpenSSH
 `StrictHostKeyChecking=yes` 登入。既有 known_hosts 未修改；專用 host-key 檔、管理

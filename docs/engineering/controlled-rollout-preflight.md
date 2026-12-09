@@ -2,8 +2,9 @@
 
 2026-12-09 更新：本地 no-egress namespace 的 iptables-nft A–D 已有證據，見
 [local-vm-staging.md](local-vm-staging.md)。這僅補上該 backend 的隔離 lifecycle，
-不是 host rollout／Kernel runtime 或 Stage E PASS。實測 rollback 保留 guarded chain
-及 INPUT entry；目前沒有完整 detach/uninstall，不能承諾 host entry 可移除。
+不是 host rollout／Kernel runtime PASS。後續獲授權 Stage E 已在兩種 backend 的封閉
+veth pair PASS，另新增 explicit detach/uninstall 並取得隔離驗收。rollback 本身仍保留
+guarded chain 及 INPUT entry；host rollout 與 host recovery 仍需獨立驗收。
 
 本文件把 V2 policy engine 從離線／mock 證據走向未來 live rollout 前必須逐項完成的
 准入檢查固定下來。它**不是安裝腳本、不是現有 Azure VM 的 mutation 授權，也不是
@@ -56,9 +57,10 @@ owned rollback 處理 `netguard-v2:` tagged artifacts，絕不 flush firewall �
 
 結案前保存 final snapshot、rollback exit code、仍存在的 guarded empty chain 與 entry、
 Run ID、hashes、限制與未測項。final query 只證實沒有 NetGuard tagged DROP 時，只可稱
-「owned DROP rollback verified」。目前完整 entry detach/uninstall 尚未實作；若變更窗口
-要求 entry 也消失，此准入條件仍不滿足，不能進入 host rollout。namespace disposal 不可
-冒充 host uninstall。這不表示整台主機 firewall 還原、更不表示封包一定可通過。事故或
+「owned DROP rollback verified」。若變更窗口要求 entry／chain 也消失，須另以 explicit
+detach/uninstall 及 final query 證實；目前只有隔離 nft／legacy evidence，沒有 host rollout
+驗收。namespace disposal 不可冒充 host uninstall。這不表示整台主機 firewall 還原。
+兩種 backend 的封閉 TCP 對照也不可外推到其他 host／Internet。事故或
 異常必須保留 private evidence，公開摘要只保留去識別化結果與重現流程。
 
 目前唯一可安全交接的日常查詢仍是

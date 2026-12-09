@@ -4,7 +4,12 @@
 A–D lifecycle PASS；範圍及證據見 [local-vm-staging.md](local-vm-staging.md)。下列
 「只有 mock／未套用真實規則」是早期階段範圍；本次仍未修改 VM host firewall，
 未測封包行為或 Kernel runtime，亦未啟用 live rollout／cron。rollback 實際保留
-guarded chain **及 INPUT entry**，只移除 owned DROP；完整 detach/uninstall 尚缺。
+guarded chain **及 INPUT entry**，只移除 owned DROP。後續另行授權的封閉 Stage E
+已在 nft／legacy PASS；新增 explicit `detach --confirm`／`uninstall --confirm`，皆須
+enforce + --apply、既有 live ownership/state guards 與成功 rollback/reconcile。前者只移除
+自有 entry，後者再刪 verified owned chain；不 flush、不刪外來 rule。active DROP／
+foreign chain reference／query 或刪除失敗會停止。marker 已刪而 chain 刪除失敗時，
+重試拒絕未標記 chain，必須人工核對。這是隔離證據，不授權 host rollout。
 
 2026-12-03。實作：`netguard/policy.py`、`netguard/firewall.py`、
 `tools/netguard_policy.py`。四個 shell 入口統一委派這套 engine，不再自行改

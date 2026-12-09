@@ -50,5 +50,6 @@ event_id；cursor 與待套用意圖以 SQL transaction 保存，詳見 rule-lif
 Hook 綁定 init_net，不保證其他 namespace 的流量受到
 觀察；INPUT 也不等於 FORWARD 或全主機所有流量。
 
-policy/rule manager 已實作並有離線／mock 證據，真實 iptables 與 producer runtime
-尚未驗收。受控 Web API、Dashboard 尚未實作，不能畫入已完成資料路徑。
+policy/rule manager 已實作並有離線／mock 證據；本地 no-egress pair 的真實 nft/legacy
+規則與 TCP 行為、detach/uninstall 已驗收。producer runtime 與 host rollout 尚未驗收。
+受控 Web API、Dashboard 尚未實作，不能畫入已完成資料路徑。

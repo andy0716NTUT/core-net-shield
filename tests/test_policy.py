@@ -588,6 +588,25 @@ class ConfigurationAndCLITests(unittest.TestCase):
             self.assertIn("policy configuration symlink refused", stderr.getvalue())
             self.assertFalse(state.exists())
 
+    def test_cli_refuses_policy_config_symlinked_parent_before_state_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            target_parent = base / "target-config"
+            target_parent.mkdir()
+            (target_parent / "config.json").write_text('{"mode":"detect_only"}')
+            linked_parent = base / "linked-config"
+            try:
+                linked_parent.symlink_to(target_parent, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest("directory symlinks unavailable: " + str(exc))
+            state = base / "state"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(main(["--config", str(linked_parent / "config.json"),
+                                       "--state-dir", str(state), "reconcile"]), 2)
+            self.assertIn("policy configuration parent symlink refused", stderr.getvalue())
+            self.assertFalse(state.exists())
+
     def test_cli_refuses_config_replacement_between_check_and_open_before_state_mutation(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

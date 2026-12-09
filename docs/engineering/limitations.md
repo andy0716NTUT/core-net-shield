@@ -54,7 +54,8 @@
 - alert ingest 只在離線回歸中驗證一般檔案與 symlink／目錄拒絕；FIFO、device 等
   特殊檔及 check/open 間的 device/inode 身分替換均 fail closed，未做 live
   producer/path-permission acceptance。
-- policy configuration 只在離線回歸驗證 caller-selected regular non-symlink file、
+- policy configuration 只在離線回歸驗證 caller-selected regular non-symlink file、任何
+  ancestor directory symbolic-link refusal、
   開啟後 descriptor type 與 pre-open device/inode identity refusal；目錄等特殊 config
   或 check/open 間替換在 state mutation 前 fail closed，
   但未做 live configuration ownership、deployment 或 rollout acceptance。

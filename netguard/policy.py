@@ -46,9 +46,24 @@ def require_regular_file(path, label):
         raise PolicyError(label + " must be a regular file")
 
 
+def require_unlinked_file_path(path, label):
+    """Refuse a caller-selected file path reached through a directory link.
+
+    Checking the file itself and binding its device/inode to the opened
+    descriptor prevents a final-component substitution, but it does not say
+    where ``linked-parent/file`` came from. Policy configuration and alert
+    streams influence durable state, so preserve the operator-selected parent
+    path identity before opening either one.
+    """
+    for parent in path.absolute().parents:
+        if parent.is_symlink():
+            raise PolicyError(label + " parent symlink refused")
+
+
 @contextmanager
 def open_regular_file(path, label):
     """Bind a direct regular-file check to the descriptor actually consumed."""
+    require_unlinked_file_path(path, label)
     try:
         expected = path.lstat()
     except OSError as exc:

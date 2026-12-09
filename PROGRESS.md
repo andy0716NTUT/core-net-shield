@@ -1,5 +1,21 @@
 # NetGuard 工程進度
 
+## 本輪：policy input ancestor-path identity
+
+- 設定、alert source 與 explicit rotation predecessor 現在除了既有 direct-file
+  symlink／regular-file／check-open device-inode 驗證外，也會拒絕 caller-selected path
+  任一 ancestor directory symbolic link。這避免 `linked-parent/config.json` 或
+  `linked-parent/alerts.jsonl` 在 file identity 檢查前靜默導向另一個 tree；config refusal
+  仍早於 state directory、lock 或 SQLite mutation。
+- Windows immutable run `20261209T041716Z-92e58733ade5` PASS：72 tests、8 platform
+  skips，raw SHA-256 `6b7312c5ecf816839ef963dbca2df5b54af8cc6b8d60402ba895528ba8e6f87f`。
+  新增 config ancestor-link regression；此 sandbox 無建立目錄 symlink 權限，該
+  OS-specific integration assertion 正確 skip。範圍仍是 offline SQLite/mock-firewall
+  input-path hardening，不是 live filesystem ownership、real iptables、runtime detection
+  或 blocking。
+- 沒有 Azure/SSH、module loading、iptables/firewall mutation、cron、service 或 rollout；
+  預設 detect_only 與 TS1/real-adapter blockers 不變。
+
 ## 本輪：policy input check/open 身分綁定
 
 - `netguard_policy` 的 policy config、policy engine 的 alert source 與 rotation predecessor

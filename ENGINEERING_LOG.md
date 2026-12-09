@@ -1,5 +1,24 @@
 # NetGuard Engineering Log
 
+## 2026-12-09：policy input ancestor-path identity
+
+【本次目標】避免 caller-selected configuration、alert 或 rotation predecessor 透過
+symbolic-link ancestor 靜默導向另一個 directory tree，即使 final file 本身不是 link。
+
+【實際完成工作】shared regular-file opener 現在在 pre-open `lstat` 前檢查所有
+caller-selected parent directory；任一 symbolic link 立即 fail closed。原有 final-component
+symlink、non-regular file 與 opened-descriptor device/inode identity checks 保留，因此設定
+拒絕仍發生於 state directory、lock 或 SQLite mutation 之前。
+
+【測試與驗收證據】Windows immutable run `20261209T041716Z-92e58733ade5` PASS：72 tests、
+8 platform skips；raw SHA-256 `6b7312c5ecf816839ef963dbca2df5b54af8cc6b8d60402ba895528ba8e6f87f`。
+新增 configuration ancestor-link refusal/no-state-creation regression；Windows sandbox 沒有
+directory symlink 建立權限，integration assertion 正確 skip。證據僅為 offline SQLite/
+mock-firewall input-path hardening，不是 real iptables、runtime detection 或 actual blocking。
+
+【未做／限制】沒有 Azure/SSH、module load、iptables/firewall、cron、service 或 rollout；
+TS1 和 isolated real-adapter blockers 不變。
+
 ## 2026-12-09：policy input check/open 身分綁定
 
 【本次目標】避免 config、alert source 或 rotation predecessor 在 pre-open regular-file
